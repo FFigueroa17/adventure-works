@@ -11,6 +11,20 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+
+/**
+ * Roles table
+ * Defines the available roles that users can assume.
+ */
+export const roles = pgTable("roles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+
+  name: varchar("name", { length: 64 }).notNull().unique(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 /**
  * Users table
@@ -23,9 +37,13 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   passwordHash: text("password_hash").notNull(),
 
+  roleId: uuid("role_id").references(() => roles.id, { onDelete: "set null" }),
+
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, t => [
+  index("ix_users_role").on(t.roleId),
+]);
 
 /**
  * Products table
@@ -64,10 +82,10 @@ export const inventory = pgTable("inventory", {
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, t => ({
+}, t => [
   // Unique inventory per product
-  productIdx: uniqueIndex("ux_inventory_product").on(t.productId),
-}));
+  uniqueIndex("ux_inventory_product").on(t.productId),
+]);
 
 /**
  * Sales Order Header table
@@ -86,10 +104,10 @@ export const salesOrderHeader = pgTable("sales_order_header", {
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, t => ({
-  custIdx: index("ix_soh_customer").on(t.customerId),
-  orderNumberUx: uniqueIndex("ux_soh_order_number").on(t.orderNumber),
-}));
+}, t => [
+  index("ix_soh_customer").on(t.customerId),
+  uniqueIndex("ux_soh_order_number").on(t.orderNumber),
+]);
 
 /**
  * Sales Order Detail table
@@ -113,16 +131,27 @@ export const salesOrderDetail = pgTable("sales_order_detail", {
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-}, t => ({
-  orderIdx: index("ix_sod_order").on(t.orderId),
-  productIdx: index("ix_sod_product").on(t.productId),
+}, t => [
+  index("ix_sod_order").on(t.orderId),
+  index("ix_sod_product").on(t.productId),
+]);
+
+/**
+ * User relations: Link users to their orders and role.
+ */
+export const usersRelations = relations(users, ({ one, many }) => ({
+  role: one(roles, {
+    fields: [users.roleId],
+    references: [roles.id],
+  }),
+  orders: many(salesOrderHeader),
 }));
 
 /**
- * User relations: Link users to their orders.
+ * Role relations: Link roles to their users.
  */
-export const usersRelations = relations(users, ({ many }) => ({
-  orders: many(salesOrderHeader),
+export const rolesRelations = relations(roles, ({ many }) => ({
+  users: many(users),
 }));
 
 /**
@@ -170,3 +199,59 @@ export const salesOrderDetailRelations = relations(salesOrderDetail, ({ one }) =
     references: [products.id],
   }),
 }));
+
+/**
+ * ZOD SCHEMAS
+ */
+
+// Roles schemas
+export const insertRoleSchema = createInsertSchema(roles);
+export const selectRoleSchema = createSelectSchema(roles);
+
+// Users schemas
+export const insertUserSchema = createInsertSchema(users);
+export const selectUserSchema = createSelectSchema(users);
+
+// Products schemas
+export const insertProductSchema = createInsertSchema(products);
+export const selectProductSchema = createSelectSchema(products);
+
+// Inventory schemas
+export const insertInventorySchema = createInsertSchema(inventory);
+export const selectInventorySchema = createSelectSchema(inventory);
+
+// Sales Order Header schemas
+export const insertSalesOrderHeaderSchema = createInsertSchema(salesOrderHeader);
+export const selectSalesOrderHeaderSchema = createSelectSchema(salesOrderHeader);
+
+// Sales Order Detail schemas
+export const insertSalesOrderDetailSchema = createInsertSchema(salesOrderDetail);
+export const selectSalesOrderDetailSchema = createSelectSchema(salesOrderDetail);
+
+/**
+ * Type exports
+ */
+
+// Roles
+export type Role = typeof roles.$inferSelect;
+export type NewRole = typeof roles.$inferInsert;
+
+// Users
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+
+// Products
+export type Product = typeof products.$inferSelect;
+export type NewProduct = typeof products.$inferInsert;
+
+// Inventory
+export type Inventory = typeof inventory.$inferSelect;
+export type NewInventory = typeof inventory.$inferInsert;
+
+// Sales Order Header
+export type SalesOrderHeader = typeof salesOrderHeader.$inferSelect;
+export type NewSalesOrderHeader = typeof salesOrderHeader.$inferInsert;
+
+// Sales Order Detail
+export type SalesOrderDetail = typeof salesOrderDetail.$inferSelect;
+export type NewSalesOrderDetail = typeof salesOrderDetail.$inferInsert;

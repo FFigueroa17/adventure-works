@@ -4,28 +4,27 @@
   "description": "API for Adventure Works",
   "author": "Creative Studio",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/w3cj/express-api-starter-ts.git"
-  },
-  "keywords": [],
   "main": "src/index.ts",
+  "engines": {
+    "node": ">=23.6.0"
+  },
   "scripts": {
-    "start": "NODE_OPTIONS=--enable-source-maps node dist/index.js",
-    "dev": "node --import=tsx --import=tsconfig-paths/register --watch src/index.ts",
-    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
-    "lint": "eslint --fix src test",
-    "test": "vitest run",
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "lint": "eslint --fix src",
     "typecheck": "tsc --noEmit",
-    "prisma:pull": "prisma db pull",
-    "prisma:gen": "prisma generate"
+    "test": "vitest run"
   },
   "dependencies": {
-    "@prisma/client": "6.16.3",
+    "chalk": "^5.6.2",
     "cors": "^2.8.5",
+    "custom-env": "^2.0.6",
+    "drizzle-orm": "^0.44.6",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
     "morgan": "^1.10.0",
+    "pg": "^8.16.3",
+    "ts-node": "^10.9.2",
     "zod": "^4.1.11"
   },
   "devDependencies": {
@@ -34,11 +33,12 @@
     "@types/express": "^5.0.3",
     "@types/morgan": "^1.9.10",
     "@types/node": "^24.0.10",
+    "@types/pg": "^8.15.5",
     "@types/supertest": "^6.0.3",
+    "drizzle-kit": "^0.31.5",
     "eslint": "^9.36.0",
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-format": "^1.0.1",
-    "prisma": "^6.16.3",
     "supertest": "^7.1.1",
     "tsc-alias": "^1.8.16",
     "tsconfig-paths": "^4.2.0",

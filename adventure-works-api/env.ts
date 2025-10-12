@@ -42,6 +42,9 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(["error", "warn", "info", "debug", "trace"])
     .default(isProduction ? "info" : "debug"),
+
+  // Database
+  DATABASE_URL: z.string().startsWith("postgresql://"),
 });
 
 // Type for the validated environment

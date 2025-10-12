@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@epic-web/remember':
+        specifier: ^1.1.0
+        version: 1.1.0
       chalk:
         specifier: ^5.6.2
         version: 5.6.2
@@ -20,6 +23,9 @@ importers:
       drizzle-orm:
         specifier: ^0.44.6
         version: 0.44.6(@prisma/client@6.16.3(prisma@6.16.3(typescript@5.8.3))(typescript@5.8.3))(@types/pg@8.15.5)(pg@8.16.3)(prisma@6.16.3(typescript@5.8.3))
+      drizzle-zod:
+        specifier: ^0.8.3
+        version: 0.8.3(drizzle-orm@0.44.6(@prisma/client@6.16.3(prisma@6.16.3(typescript@5.8.3))(typescript@5.8.3))(@types/pg@8.15.5)(pg@8.16.3)(prisma@6.16.3(typescript@5.8.3)))(zod@4.1.11)
       express:
         specifier: ^5.1.0
         version: 5.1.0
@@ -198,6 +204,9 @@ packages:
 
   '@emnapi/wasi-threads@1.1.0':
     resolution: {integrity: sha512-WI0DdZ8xFSbgMjR1sFsKABJ/C5OnRrjT06JXbZKexJGrDuPTzZdDYfFlsgcCXCyf+suG5QU2e/y1Wo2V/OapLQ==}
+
+  '@epic-web/remember@1.1.0':
+    resolution: {integrity: sha512-FIhO7PFUVEbcnrJOtom8gb4GXog4Z44n4Jxwmw2nkKt4mx8I/q/d0O4tMabjYndM1QX2oXvRYzpZxtP61s2P5A==}
 
   '@es-joy/jsdoccomment@0.50.2':
     resolution: {integrity: sha512-YAdE/IJSpwbOTiaURNCKECdAwqrJuFiZhylmesBcIRawtYKnBR2wxPhoIewMg+Yu+QuYvHfJNReWpoxGBKOChA==}
@@ -1533,6 +1542,12 @@ packages:
         optional: true
       sqlite3:
         optional: true
+
+  drizzle-zod@0.8.3:
+    resolution: {integrity: sha512-66yVOuvGhKJnTdiqj1/Xaaz9/qzOdRJADpDa68enqS6g3t0kpNkwNYjUuaeXgZfO/UWuIM9HIhSlJ6C5ZraMww==}
+    peerDependencies:
+      drizzle-orm: '>=0.36.0'
+      zod: ^3.25.0 || ^4.0.0
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -3242,6 +3257,8 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
+  '@epic-web/remember@1.1.0': {}
+
   '@es-joy/jsdoccomment@0.50.2':
     dependencies:
       '@types/estree': 1.0.8
@@ -4369,6 +4386,11 @@ snapshots:
       '@types/pg': 8.15.5
       pg: 8.16.3
       prisma: 6.16.3(typescript@5.8.3)
+
+  drizzle-zod@0.8.3(drizzle-orm@0.44.6(@prisma/client@6.16.3(prisma@6.16.3(typescript@5.8.3))(typescript@5.8.3))(@types/pg@8.15.5)(pg@8.16.3)(prisma@6.16.3(typescript@5.8.3)))(zod@4.1.11):
+    dependencies:
+      drizzle-orm: 0.44.6(@prisma/client@6.16.3(prisma@6.16.3(typescript@5.8.3))(typescript@5.8.3))(@types/pg@8.15.5)(pg@8.16.3)(prisma@6.16.3(typescript@5.8.3))
+      zod: 4.1.11
 
   dunder-proto@1.0.1:
     dependencies:

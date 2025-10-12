@@ -13,13 +13,18 @@
     "dev": "node --watch src/index.ts",
     "lint": "eslint --fix src",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:push": "drizzle-kit push",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@epic-web/remember": "^1.1.0",
     "chalk": "^5.6.2",
     "cors": "^2.8.5",
     "custom-env": "^2.0.6",
     "drizzle-orm": "^0.44.6",
+    "drizzle-zod": "^0.8.3",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
     "morgan": "^1.10.0",

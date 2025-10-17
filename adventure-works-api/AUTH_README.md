@@ -203,3 +203,4 @@ const protectedResponse = await fetch('/auth/whoami', {
   }
 });
 ```
+

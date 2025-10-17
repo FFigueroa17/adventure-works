@@ -202,3 +202,4 @@ Para habilitar logs detallados, configurar el nivel de log en la aplicación y r
 - Validación de tokens
 - Verificación de roles
 - Rutas accedidas
+

@@ -33,7 +33,7 @@ export const registerSchema = z.object({
     .max(128, "La contraseña no puede exceder 128 caracteres")
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-      "La contraseña debe contener al menos una letra minúscula, una mayúscula y un número"
+      "La contraseña debe contener al menos una letra minúscula, una mayúscula y un número",
     ),
   roleId: z
     .string()

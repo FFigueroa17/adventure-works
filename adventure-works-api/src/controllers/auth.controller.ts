@@ -90,7 +90,8 @@ export async function register(req: Request, res: Response) {
       message: "Usuario registrado exitosamente",
       data: result,
     });
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       res.status(error.status).json({
         success: false,
@@ -191,7 +192,8 @@ export async function login(req: Request, res: Response) {
       message: "Usuario autenticado exitosamente",
       data: result,
     });
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       res.status(error.status).json({
         success: false,
@@ -275,7 +277,8 @@ export async function whoami(req: Request, res: Response) {
       message: "Información del usuario obtenida exitosamente",
       data: result,
     });
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       res.status(error.status).json({
         success: false,

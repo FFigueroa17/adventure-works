@@ -55,3 +55,4 @@ echo ✅ El sistema de autorización está funcionando correctamente si:
 echo    - Las rutas de auth son públicas (Status: 200)
 echo    - Las rutas protegidas requieren autenticación (Status: 401)
 echo    - Los usuarios pueden hacer login exitosamente
+

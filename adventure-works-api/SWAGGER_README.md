@@ -123,3 +123,4 @@ La documentación se genera automáticamente al iniciar la aplicación. Los camb
 - La documentación está disponible solo en el entorno de desarrollo por defecto
 - Para producción, considera restringir el acceso a la documentación
 - Los esquemas de respuesta están centralizados en `src/config/swagger.ts` para facilitar el mantenimiento
+

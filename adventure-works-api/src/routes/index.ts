@@ -1,5 +1,6 @@
 import { Router } from "express";
 
+import authRoutes from "./auth.route.ts";
 import inventoryRoutes from "./inventory.route.ts";
 import productRoutes from "./product.route.ts";
 import roleRoutes from "./role.route.ts";
@@ -9,7 +10,10 @@ import userRoutes from "./user.route.ts";
 
 const router = Router();
 
-// Rutas de autenticación y usuarios
+// Rutas de autenticación
+router.use("/auth", authRoutes);
+
+// Rutas de usuarios
 router.use("/users", userRoutes);
 
 // Rutas de roles

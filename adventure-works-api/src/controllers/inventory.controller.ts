@@ -20,7 +20,86 @@ import {
 } from "../services/inventory.service.ts";
 
 /**
- * Controlador para crear un nuevo registro de inventario
+ * @swagger
+ * /api/inventory:
+ *   post:
+ *     summary: Crear registro de inventario
+ *     description: Crea un nuevo registro de inventario para un producto
+ *     tags: [Inventario]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - productId
+ *               - quantity
+ *               - location
+ *             properties:
+ *               productId:
+ *                 type: string
+ *                 example: "prod-123"
+ *               quantity:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 100
+ *               location:
+ *                 type: string
+ *                 example: "Almacén Principal"
+ *               minStock:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 10
+ *               maxStock:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 1000
+ *     responses:
+ *       201:
+ *         description: Registro de inventario creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         productId:
+ *                           type: string
+ *                         quantity:
+ *                           type: integer
+ *                         location:
+ *                           type: string
+ *                         minStock:
+ *                           type: integer
+ *                         maxStock:
+ *                           type: integer
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function createInventoryController(req: Request, res: Response) {
   const data = req.body as CreateInventoryInput;
@@ -120,7 +199,73 @@ export async function getInventoryByIdController(req: Request, res: Response) {
 }
 
 /**
- * Controlador para obtener el inventario de un producto específico
+ * @swagger
+ * /api/inventory/product/{productId}:
+ *   get:
+ *     summary: Obtener inventario por producto
+ *     description: Retorna el registro de inventario de un producto específico
+ *     tags: [Inventario]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: productId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del producto
+ *     responses:
+ *       200:
+ *         description: Inventario del producto obtenido exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         productId:
+ *                           type: string
+ *                         quantity:
+ *                           type: integer
+ *                         location:
+ *                           type: string
+ *                         minStock:
+ *                           type: integer
+ *                         maxStock:
+ *                           type: integer
+ *                         product:
+ *                           type: object
+ *                           properties:
+ *                             id:
+ *                               type: string
+ *                             name:
+ *                               type: string
+ *                             description:
+ *                               type: string
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No se encontró inventario para este producto
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function getInventoryByProductIdController(req: Request, res: Response) {
   const { productId } = req.params;
@@ -196,7 +341,86 @@ export async function updateInventoryController(req: Request, res: Response) {
 }
 
 /**
- * Controlador para actualizar el stock (sumar o restar cantidad)
+ * @swagger
+ * /api/inventory/{id}/stock:
+ *   patch:
+ *     summary: Actualizar stock
+ *     description: Aumenta o reduce la cantidad de stock de un producto
+ *     tags: [Inventario]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del registro de inventario
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - operation
+ *               - quantity
+ *             properties:
+ *               operation:
+ *                 type: string
+ *                 enum: [add, subtract]
+ *                 example: "add"
+ *                 description: "Operación a realizar: add para sumar, subtract para restar"
+ *               quantity:
+ *                 type: integer
+ *                 minimum: 1
+ *                 example: 50
+ *                 description: "Cantidad a sumar o restar"
+ *     responses:
+ *       200:
+ *         description: Stock actualizado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         productId:
+ *                           type: string
+ *                         quantity:
+ *                           type: integer
+ *                         location:
+ *                           type: string
+ *       400:
+ *         description: Datos de entrada inválidos o stock insuficiente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: Registro de inventario no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function updateStockController(req: Request, res: Response) {
   const { id } = req.params as InventoryParams;

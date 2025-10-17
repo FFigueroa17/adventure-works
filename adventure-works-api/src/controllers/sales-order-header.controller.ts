@@ -19,7 +19,87 @@ import {
 } from "../services/sales-order-header.service.ts";
 
 /**
- * Controlador para crear una nueva orden de venta
+ * @swagger
+ * /api/sales-order-headers:
+ *   post:
+ *     summary: Crear orden de venta
+ *     description: Crea una nueva orden de venta en el sistema
+ *     tags: [Órdenes de Venta]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - customerId
+ *               - orderDate
+ *               - totalAmount
+ *             properties:
+ *               customerId:
+ *                 type: string
+ *                 example: "customer-123"
+ *               orderDate:
+ *                 type: string
+ *                 format: date-time
+ *                 example: "2024-01-15T10:30:00Z"
+ *               totalAmount:
+ *                 type: number
+ *                 format: decimal
+ *                 example: 299.99
+ *               status:
+ *                 type: string
+ *                 enum: [pending, confirmed, shipped, delivered, cancelled]
+ *                 default: "pending"
+ *               notes:
+ *                 type: string
+ *                 example: "Orden especial con entrega urgente"
+ *     responses:
+ *       201:
+ *         description: Orden de venta creada exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         customerId:
+ *                           type: string
+ *                         orderDate:
+ *                           type: string
+ *                           format: date-time
+ *                         totalAmount:
+ *                           type: number
+ *                         status:
+ *                           type: string
+ *                         notes:
+ *                           type: string
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function createSalesOrderHeaderController(req: Request, res: Response) {
   const data = req.body as CreateSalesOrderHeaderInput;
@@ -153,7 +233,79 @@ export async function updateSalesOrderHeaderController(req: Request, res: Respon
 }
 
 /**
- * Controlador para cambiar el estado de una orden de venta
+ * @swagger
+ * /api/sales-order-headers/{id}/status:
+ *   patch:
+ *     summary: Cambiar estado de orden
+ *     description: Actualiza el estado de una orden de venta existente
+ *     tags: [Órdenes de Venta]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la orden de venta
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [pending, confirmed, shipped, delivered, cancelled]
+ *                 example: "confirmed"
+ *                 description: "Nuevo estado de la orden"
+ *     responses:
+ *       200:
+ *         description: Estado de la orden actualizado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         status:
+ *                           type: string
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *       400:
+ *         description: Estado inválido o transición no permitida
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: Orden de venta no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function changeOrderStatusController(req: Request, res: Response) {
   const { id } = req.params as SalesOrderHeaderParams;

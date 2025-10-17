@@ -17,7 +17,85 @@ import {
 } from "../services/product.service.ts";
 
 /**
- * Controlador para crear un nuevo producto
+ * @swagger
+ * /api/products:
+ *   post:
+ *     summary: Crear un nuevo producto
+ *     description: Crea un nuevo producto en el catálogo
+ *     tags: [Productos]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - description
+ *               - price
+ *               - categoryId
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: "Bicicleta de Montaña"
+ *               description:
+ *                 type: string
+ *                 example: "Bicicleta ideal para terrenos montañosos"
+ *               price:
+ *                 type: number
+ *                 format: decimal
+ *                 example: 299.99
+ *               categoryId:
+ *                 type: string
+ *                 example: "cat-123"
+ *               stock:
+ *                 type: integer
+ *                 example: 50
+ *     responses:
+ *       201:
+ *         description: Producto creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         name:
+ *                           type: string
+ *                         description:
+ *                           type: string
+ *                         price:
+ *                           type: number
+ *                         categoryId:
+ *                           type: string
+ *                         stock:
+ *                           type: integer
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function createProductController(req: Request, res: Response) {
   const data = req.body as CreateProductInput;
@@ -50,7 +128,79 @@ export async function createProductController(req: Request, res: Response) {
 }
 
 /**
- * Controlador para obtener todos los productos con paginación
+ * @swagger
+ * /api/products:
+ *   get:
+ *     summary: Obtener lista de productos
+ *     description: Retorna una lista paginada de productos con filtros opcionales
+ *     tags: [Productos]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *         description: Cantidad de elementos por página
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Término de búsqueda para filtrar productos
+ *       - in: query
+ *         name: categoryId
+ *         schema:
+ *           type: string
+ *         description: ID de categoría para filtrar productos
+ *     responses:
+ *       200:
+ *         description: Lista de productos obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                           name:
+ *                             type: string
+ *                           description:
+ *                             type: string
+ *                           price:
+ *                             type: number
+ *                           categoryId:
+ *                             type: string
+ *                           stock:
+ *                             type: integer
+ *                     pagination:
+ *                       $ref: '#/components/schemas/PaginationInfo'
+ *       400:
+ *         description: Parámetros de consulta inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function getAllProductsController(req: Request, res: Response) {
   const query = req.query as unknown as ProductQueryParams;
@@ -84,7 +234,62 @@ export async function getAllProductsController(req: Request, res: Response) {
 }
 
 /**
- * Controlador para obtener un producto por ID
+ * @swagger
+ * /api/products/{id}:
+ *   get:
+ *     summary: Obtener producto por ID
+ *     description: Retorna la información detallada de un producto específico
+ *     tags: [Productos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID único del producto
+ *     responses:
+ *       200:
+ *         description: Producto obtenido exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         name:
+ *                           type: string
+ *                         description:
+ *                           type: string
+ *                         price:
+ *                           type: number
+ *                         categoryId:
+ *                           type: string
+ *                         stock:
+ *                           type: integer
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *       404:
+ *         description: Producto no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function getProductByIdController(req: Request, res: Response) {
   const { id } = req.params as ProductParams;

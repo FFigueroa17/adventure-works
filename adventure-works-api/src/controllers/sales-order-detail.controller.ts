@@ -20,7 +20,92 @@ import {
 } from "../services/sales-order-detail.service.ts";
 
 /**
- * Controlador para crear un nuevo detalle de orden de venta
+ * @swagger
+ * /api/sales-order-details:
+ *   post:
+ *     summary: Crear detalle de orden
+ *     description: Crea un nuevo detalle de orden de venta para un producto específico
+ *     tags: [Detalles de Órdenes]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - orderId
+ *               - productId
+ *               - quantity
+ *               - unitPrice
+ *             properties:
+ *               orderId:
+ *                 type: string
+ *                 example: "order-123"
+ *               productId:
+ *                 type: string
+ *                 example: "prod-456"
+ *               quantity:
+ *                 type: integer
+ *                 minimum: 1
+ *                 example: 2
+ *               unitPrice:
+ *                 type: number
+ *                 format: decimal
+ *                 example: 149.99
+ *               discount:
+ *                 type: number
+ *                 format: decimal
+ *                 minimum: 0
+ *                 maximum: 1
+ *                 example: 0.1
+ *                 description: "Descuento como porcentaje (0.1 = 10%)"
+ *     responses:
+ *       201:
+ *         description: Detalle de orden creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         orderId:
+ *                           type: string
+ *                         productId:
+ *                           type: string
+ *                         quantity:
+ *                           type: integer
+ *                         unitPrice:
+ *                           type: number
+ *                         discount:
+ *                           type: number
+ *                         totalPrice:
+ *                           type: number
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function createSalesOrderDetailController(req: Request, res: Response) {
   const data = req.body as CreateSalesOrderDetailInput;
@@ -153,7 +238,77 @@ export async function getSalesOrderDetailByIdController(req: Request, res: Respo
 }
 
 /**
- * Controlador para obtener todos los detalles de una orden específica
+ * @swagger
+ * /api/sales-order-details/order/{orderId}:
+ *   get:
+ *     summary: Obtener detalles por orden
+ *     description: Retorna todos los detalles de productos de una orden específica
+ *     tags: [Detalles de Órdenes]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: orderId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID de la orden de venta
+ *     responses:
+ *       200:
+ *         description: Detalles de la orden obtenidos exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                           orderId:
+ *                             type: string
+ *                           productId:
+ *                             type: string
+ *                           quantity:
+ *                             type: integer
+ *                           unitPrice:
+ *                             type: number
+ *                           discount:
+ *                             type: number
+ *                           totalPrice:
+ *                             type: number
+ *                           product:
+ *                             type: object
+ *                             properties:
+ *                               id:
+ *                                 type: string
+ *                               name:
+ *                                 type: string
+ *                               description:
+ *                                 type: string
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: Orden no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 export async function getSalesOrderDetailsByOrderIdController(req: Request, res: Response) {
   const { orderId } = req.params;

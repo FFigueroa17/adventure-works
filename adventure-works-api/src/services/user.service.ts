@@ -1,4 +1,5 @@
 import { and, count, desc, eq, ilike } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 import type { User } from "../db/schema.ts";
 import type {
@@ -61,8 +62,8 @@ export async function loginUser(credentials: UserLoginInput): Promise<LoginResul
     throw new AuthenticationError("Credenciales inválidas");
   }
 
-  // TODO: Implementar verificación real de contraseña con hash
-  const isPasswordValid = credentials.password === "password123";
+  // Verificar contraseña con bcrypt
+  const isPasswordValid = await bcrypt.compare(credentials.password, user.passwordHash);
 
   if (!isPasswordValid) {
     throw new AuthenticationError("Credenciales inválidas");
@@ -113,8 +114,9 @@ export async function createUser(data: CreateUserInput): Promise<User> {
       }
     }
 
-    // TODO: Implementar hash real de contraseña
-    const passwordHash = `hashed-${data.password}`;
+    // Hashear contraseña con bcrypt
+    const saltRounds = 12;
+    const passwordHash = await bcrypt.hash(data.password, saltRounds);
 
     const [newUser] = await db
       .insert(users)
@@ -282,8 +284,8 @@ export async function updateUser(id: string, data: UpdateUserInput): Promise<Use
 
     // Si se está cambiando la contraseña, hashearla
     if (data.password) {
-      // TODO: Implementar hash real de contraseña
-      updateData.passwordHash = `hashed-${data.password}`;
+      const saltRounds = 12;
+      updateData.passwordHash = await bcrypt.hash(data.password, saltRounds);
       delete (updateData as Record<string, unknown>).password;
     }
 
@@ -313,15 +315,27 @@ export async function changeUserPassword(id: string, data: ChangePasswordInput):
     // Verificar que el usuario existe
     await getUserById(id);
 
-    // TODO: Implementar verificación real de contraseña actual
-    const isCurrentPasswordValid = data.currentPassword === "password123";
+    // Obtener el usuario para verificar la contraseña actual
+    const [currentUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+
+    if (!currentUser) {
+      throw new UserError("Usuario no encontrado", 404);
+    }
+
+    // Verificar contraseña actual con bcrypt
+    const isCurrentPasswordValid = await bcrypt.compare(data.currentPassword, currentUser.passwordHash);
 
     if (!isCurrentPasswordValid) {
       throw new UserError("Contraseña actual incorrecta", 400);
     }
 
-    // TODO: Implementar hash real de nueva contraseña
-    const newPasswordHash = `hashed-${data.newPassword}`;
+    // Hashear nueva contraseña con bcrypt
+    const saltRounds = 12;
+    const newPasswordHash = await bcrypt.hash(data.newPassword, saltRounds);
 
     await db
       .update(users)

@@ -106,6 +106,27 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 }));
 
 /**
+ * @swagger
+ * /api-docs-json:
+ *   get:
+ *     summary: Obtener especificación OpenAPI en formato JSON
+ *     description: Endpoint para descargar la especificación completa de la API en formato JSON
+ *     tags: [Sistema]
+ *     responses:
+ *       200:
+ *         description: Especificación OpenAPI en formato JSON
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               description: Especificación OpenAPI 3.0 completa
+ */
+app.get("/api-docs-json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.json(swaggerSpec);
+});
+
+/**
  * Middleware to handle 404 Not Found errors.
  * Should be placed after all valid routes.
  */

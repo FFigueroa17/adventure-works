@@ -16,7 +16,10 @@
     "test": "vitest run",
     "db:push": "drizzle-kit push",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "docs:html": "redoc-cli build http://localhost:3000/api-docs-json --output ./docs/api-docs.html",
+    "docs:pdf": "redoc-cli build http://localhost:3000/api-docs-json --output ./docs/api-docs.pdf",
+    "docs:export": "npm run docs:html && npm run docs:pdf"
   },
   "dependencies": {
     "@epic-web/remember": "^1.1.0",

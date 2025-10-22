@@ -11,6 +11,7 @@ import {
   createProduct,
   deleteProduct,
   getAllProducts,
+  getAllProductsWithInventory,
   getProductById,
   ProductError,
   updateProduct,
@@ -226,6 +227,120 @@ export async function getAllProductsController(req: Request, res: Response) {
     res.status(200).json({
       success: true,
       message: "Productos obtenidos exitosamente",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  }
+  catch (error) {
+    if (error instanceof ProductError) {
+      res.status(error.status).json({
+        success: false,
+        message: error.message,
+        data: null,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Error interno del servidor",
+      data: null,
+    });
+  }
+}
+
+/**
+ * @swagger
+ * /api/products/with-inventory:
+ *   get:
+ *     summary: Obtener lista de productos con inventario
+ *     description: Retorna una lista paginada de productos con sus datos de inventario (quantity y location)
+ *     tags: [Productos]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         description: Número de página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *         description: Cantidad de elementos por página
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Término de búsqueda para filtrar productos
+ *       - in: query
+ *         name: isActive
+ *         schema:
+ *           type: boolean
+ *         description: Filtrar por productos activos/inactivos
+ *     responses:
+ *       200:
+ *         description: Lista de productos con inventario obtenida exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                             format: uuid
+ *                           sku:
+ *                             type: string
+ *                           name:
+ *                             type: string
+ *                           description:
+ *                             type: string
+ *                             nullable: true
+ *                           price:
+ *                             type: number
+ *                           isActive:
+ *                             type: boolean
+ *                           quantity:
+ *                             type: integer
+ *                             description: Cantidad en inventario
+ *                           location:
+ *                             type: string
+ *                             description: Ubicación del inventario
+ *                     pagination:
+ *                       $ref: '#/components/schemas/PaginationInfo'
+ *       400:
+ *         description: Parámetros de consulta inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+export async function getAllProductsWithInventoryController(req: Request, res: Response) {
+  const query = req.query as unknown as ProductQueryParams;
+
+  try {
+    const result = await getAllProductsWithInventory(query);
+
+    res.status(200).json({
+      success: true,
+      message: "Productos con inventario obtenidos exitosamente",
       data: result.data,
       pagination: result.pagination,
     });

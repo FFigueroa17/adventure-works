@@ -1,7 +1,7 @@
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 
-import type { Inventory } from "../db/schema.ts";
-import type { CreateInventoryInput, InventoryQueryParams, StockOperationInput, UpdateInventoryInput } from "../schemas/inventory.schema.ts";
+import type { Inventory, Product } from "../db/schema.ts";
+import type { CreateInventoryInput, CreateProductWithInventoryInput, InventoryQueryParams, StockOperationInput, UpdateInventoryInput } from "../schemas/inventory.schema.ts";
 
 import { db } from "../db/connection.ts";
 import { inventory, products } from "../db/schema.ts";
@@ -282,5 +282,58 @@ export async function deleteInventory(id: string): Promise<void> {
       throw error;
     }
     throw new InventoryError("Error al eliminar el registro de inventario", 500);
+  }
+}
+
+/**
+ * Crea un producto con su inventario asociado
+ * @param data - Datos del producto e inventario a crear
+ * @returns El producto y el inventario creados
+ */
+export async function createProductWithInventory(data: CreateProductWithInventoryInput): Promise<{ product: Product; inventory: Inventory }> {
+  try {
+    // Verificar si ya existe un producto con el mismo SKU
+    const existingProduct = await db
+      .select()
+      .from(products)
+      .where(eq(products.sku, data.sku))
+      .limit(1);
+
+    if (existingProduct.length > 0) {
+      throw new InventoryError("Ya existe un producto con este SKU", 409);
+    }
+
+    // Crear el producto
+    const [newProduct] = await db
+      .insert(products)
+      .values({
+        sku: data.sku,
+        name: data.name,
+        description: data.description,
+        price: data.price.toString(),
+        isActive: true,
+      })
+      .returning();
+
+    // Crear el inventario con el ID del producto creado
+    const [newInventory] = await db
+      .insert(inventory)
+      .values({
+        productId: newProduct.id,
+        quantity: data.quantity,
+        location: data.location,
+      })
+      .returning();
+
+    return {
+      product: newProduct,
+      inventory: newInventory,
+    };
+  }
+  catch (error) {
+    if (error instanceof InventoryError) {
+      throw error;
+    }
+    throw new InventoryError("Error al crear el producto con inventario", 500);
   }
 }

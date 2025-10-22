@@ -4,7 +4,8 @@ import type { Product } from "../db/schema.ts";
 import type { CreateProductInput, ProductQueryParams, UpdateProductInput } from "../schemas/product.schema.ts";
 
 import { db } from "../db/connection.ts";
-import { products } from "../db/schema.ts";
+import { inventory, products } from "../db/schema.ts";
+import { getInventoryByProductId } from "./inventory.service.ts";
 
 /**
  * Error personalizado para operaciones de productos
@@ -209,5 +210,80 @@ export async function deleteProduct(id: string): Promise<void> {
       throw error;
     }
     throw new ProductError("Error al eliminar el producto", 500);
+  }
+}
+
+/**
+ * Obtiene todos los productos con su información de inventario (quantity y location)
+ * @param query - Parámetros de consulta (paginación, búsqueda, estado)
+ * @returns Lista paginada de productos con inventario
+ */
+export async function getAllProductsWithInventory(query: ProductQueryParams) {
+  const { page, limit, search, isActive } = query;
+  const offset = (page - 1) * limit;
+
+  try {
+    // Construir condiciones de búsqueda
+    const whereConditions = [];
+
+    if (search) {
+      whereConditions.push(
+        ilike(products.name, `%${search}%`),
+      );
+    }
+
+    if (isActive !== undefined) {
+      whereConditions.push(eq(products.isActive, isActive));
+    }
+
+    const whereClause = whereConditions.length > 0
+      ? and(...whereConditions)
+      : undefined;
+
+    // Obtener productos con paginación
+    const productsList = await db
+      .select()
+      .from(products)
+      .where(whereClause)
+      .orderBy(desc(products.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    // Por cada producto, obtener su inventario
+    const productsWithInventory = await Promise.all(
+      productsList.map(async (product) => {
+        const inventoryRecord = await getInventoryByProductId(product.id);
+
+        return {
+          ...product,
+          quantity: inventoryRecord?.quantity ?? 0,
+          location: inventoryRecord?.location ?? "Desconocida",
+        };
+      }),
+    );
+
+    // Obtener total de registros para paginación
+    const [totalResult] = await db
+      .select({ count: count() })
+      .from(products)
+      .where(whereClause);
+
+    const total = totalResult.count;
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: productsWithInventory,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNext: page < totalPages,
+        hasPrev: page > 1,
+      },
+    };
+  }
+  catch {
+    throw new ProductError("Error al obtener los productos con inventario", 500);
   }
 }

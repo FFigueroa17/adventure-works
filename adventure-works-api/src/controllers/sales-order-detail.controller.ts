@@ -39,13 +39,16 @@ import {
  *               - productId
  *               - quantity
  *               - unitPrice
+ *               - lineTotal
  *             properties:
  *               orderId:
  *                 type: string
- *                 example: "order-123"
+ *                 format: uuid
+ *                 example: "550e8400-e29b-41d4-a716-446655440000"
  *               productId:
  *                 type: string
- *                 example: "prod-456"
+ *                 format: uuid
+ *                 example: "550e8400-e29b-41d4-a716-446655440001"
  *               quantity:
  *                 type: integer
  *                 minimum: 1
@@ -53,14 +56,16 @@ import {
  *               unitPrice:
  *                 type: number
  *                 format: decimal
+ *                 minimum: 0.01
+ *                 multipleOf: 0.01
  *                 example: 149.99
- *               discount:
+ *               lineTotal:
  *                 type: number
  *                 format: decimal
- *                 minimum: 0
- *                 maximum: 1
- *                 example: 0.1
- *                 description: "Descuento como porcentaje (0.1 = 10%)"
+ *                 minimum: 0.01
+ *                 multipleOf: 0.01
+ *                 example: 299.98
+ *                 description: "Total de la línea (quantity * unitPrice)"
  *     responses:
  *       201:
  *         description: Detalle de orden creado exitosamente
@@ -76,18 +81,25 @@ import {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         orderId:
  *                           type: string
+ *                           format: uuid
  *                         productId:
  *                           type: string
+ *                           format: uuid
  *                         quantity:
  *                           type: integer
  *                         unitPrice:
  *                           type: number
- *                         discount:
+ *                         lineTotal:
  *                           type: number
- *                         totalPrice:
- *                           type: number
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Datos de entrada inválidos
  *         content:
@@ -270,27 +282,31 @@ export async function getSalesOrderDetailByIdController(req: Request, res: Respo
  *                         properties:
  *                           id:
  *                             type: string
+ *                             format: uuid
  *                           orderId:
  *                             type: string
+ *                             format: uuid
  *                           productId:
  *                             type: string
+ *                             format: uuid
  *                           quantity:
  *                             type: integer
  *                           unitPrice:
  *                             type: number
- *                           discount:
- *                             type: number
- *                           totalPrice:
+ *                           lineTotal:
  *                             type: number
  *                           product:
  *                             type: object
  *                             properties:
  *                               id:
  *                                 type: string
+ *                                 format: uuid
+ *                               sku:
+ *                                 type: string
  *                               name:
  *                                 type: string
- *                               description:
- *                                 type: string
+ *                               price:
+ *                                 type: number
  *       401:
  *         description: No autorizado
  *         content:

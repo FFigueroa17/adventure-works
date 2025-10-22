@@ -34,28 +34,28 @@ import {
  *           schema:
  *             type: object
  *             required:
+ *               - orderNumber
  *               - customerId
- *               - orderDate
  *               - totalAmount
  *             properties:
+ *               orderNumber:
+ *                 type: string
+ *                 maxLength: 40
+ *                 example: "ORD-2024-001"
  *               customerId:
  *                 type: string
- *                 example: "customer-123"
- *               orderDate:
+ *                 format: uuid
+ *                 example: "550e8400-e29b-41d4-a716-446655440000"
+ *               status:
  *                 type: string
- *                 format: date-time
- *                 example: "2024-01-15T10:30:00Z"
+ *                 enum: [NEW, PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+ *                 default: "NEW"
  *               totalAmount:
  *                 type: number
  *                 format: decimal
+ *                 minimum: 0.01
+ *                 multipleOf: 0.01
  *                 example: 299.99
- *               status:
- *                 type: string
- *                 enum: [pending, confirmed, shipped, delivered, cancelled]
- *                 default: "pending"
- *               notes:
- *                 type: string
- *                 example: "Orden especial con entrega urgente"
  *     responses:
  *       201:
  *         description: Orden de venta creada exitosamente
@@ -71,17 +71,23 @@ import {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
+ *                         orderNumber:
+ *                           type: string
  *                         customerId:
  *                           type: string
- *                         orderDate:
- *                           type: string
- *                           format: date-time
- *                         totalAmount:
- *                           type: number
+ *                           format: uuid
  *                         status:
  *                           type: string
- *                         notes:
+ *                           enum: [NEW, PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+ *                         totalAmount:
+ *                           type: number
+ *                         createdAt:
  *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Datos de entrada inválidos
  *         content:
@@ -259,8 +265,8 @@ export async function updateSalesOrderHeaderController(req: Request, res: Respon
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [pending, confirmed, shipped, delivered, cancelled]
- *                 example: "confirmed"
+ *                 enum: [NEW, PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED]
+ *                 example: "CONFIRMED"
  *                 description: "Nuevo estado de la orden"
  *     responses:
  *       200:

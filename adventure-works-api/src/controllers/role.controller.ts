@@ -33,14 +33,11 @@ import {
  *             type: object
  *             required:
  *               - name
- *               - description
  *             properties:
  *               name:
  *                 type: string
+ *                 maxLength: 64
  *                 example: "Vendedor"
- *               description:
- *                 type: string
- *                 example: "Rol para personal de ventas"
  *     responses:
  *       201:
  *         description: Rol creado exitosamente
@@ -56,11 +53,13 @@ import {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         name:
  *                           type: string
- *                         description:
- *                           type: string
  *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
  *                           type: string
  *                           format: date-time
  *       400:
@@ -165,11 +164,13 @@ export async function createRoleController(req: Request, res: Response) {
  *                         properties:
  *                           id:
  *                             type: string
+ *                             format: uuid
  *                           name:
  *                             type: string
- *                           description:
- *                             type: string
  *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           updatedAt:
  *                             type: string
  *                             format: date-time
  *                     pagination:

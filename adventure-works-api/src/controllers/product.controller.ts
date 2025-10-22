@@ -32,27 +32,32 @@ import {
  *           schema:
  *             type: object
  *             required:
+ *               - sku
  *               - name
- *               - description
  *               - price
- *               - categoryId
  *             properties:
+ *               sku:
+ *                 type: string
+ *                 maxLength: 64
+ *                 example: "BIC-MTN-001"
  *               name:
  *                 type: string
+ *                 maxLength: 255
  *                 example: "Bicicleta de Montaña"
  *               description:
  *                 type: string
+ *                 nullable: true
  *                 example: "Bicicleta ideal para terrenos montañosos"
  *               price:
  *                 type: number
  *                 format: decimal
+ *                 minimum: 0.01
+ *                 multipleOf: 0.01
  *                 example: 299.99
- *               categoryId:
- *                 type: string
- *                 example: "cat-123"
- *               stock:
- *                 type: integer
- *                 example: 50
+ *               isActive:
+ *                 type: boolean
+ *                 default: true
+ *                 example: true
  *     responses:
  *       201:
  *         description: Producto creado exitosamente
@@ -68,16 +73,24 @@ import {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
+ *                         sku:
+ *                           type: string
  *                         name:
  *                           type: string
  *                         description:
  *                           type: string
+ *                           nullable: true
  *                         price:
  *                           type: number
- *                         categoryId:
+ *                         isActive:
+ *                           type: boolean
+ *                         createdAt:
  *                           type: string
- *                         stock:
- *                           type: integer
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Datos de entrada inválidos
  *         content:
@@ -156,10 +169,10 @@ export async function createProductController(req: Request, res: Response) {
  *           type: string
  *         description: Término de búsqueda para filtrar productos
  *       - in: query
- *         name: categoryId
+ *         name: isActive
  *         schema:
- *           type: string
- *         description: ID de categoría para filtrar productos
+ *           type: boolean
+ *         description: Filtrar por productos activos/inactivos
  *     responses:
  *       200:
  *         description: Lista de productos obtenida exitosamente
@@ -177,16 +190,18 @@ export async function createProductController(req: Request, res: Response) {
  *                         properties:
  *                           id:
  *                             type: string
+ *                             format: uuid
+ *                           sku:
+ *                             type: string
  *                           name:
  *                             type: string
  *                           description:
  *                             type: string
+ *                             nullable: true
  *                           price:
  *                             type: number
- *                           categoryId:
- *                             type: string
- *                           stock:
- *                             type: integer
+ *                           isActive:
+ *                             type: boolean
  *                     pagination:
  *                       $ref: '#/components/schemas/PaginationInfo'
  *       400:
@@ -262,16 +277,18 @@ export async function getAllProductsController(req: Request, res: Response) {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
+ *                         sku:
+ *                           type: string
  *                         name:
  *                           type: string
  *                         description:
  *                           type: string
+ *                           nullable: true
  *                         price:
  *                           type: number
- *                         categoryId:
- *                           type: string
- *                         stock:
- *                           type: integer
+ *                         isActive:
+ *                           type: boolean
  *                         createdAt:
  *                           type: string
  *                           format: date-time

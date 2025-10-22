@@ -37,26 +37,19 @@ import {
  *             required:
  *               - productId
  *               - quantity
- *               - location
  *             properties:
  *               productId:
  *                 type: string
- *                 example: "prod-123"
+ *                 format: uuid
+ *                 example: "550e8400-e29b-41d4-a716-446655440000"
  *               quantity:
  *                 type: integer
  *                 minimum: 0
  *                 example: 100
  *               location:
  *                 type: string
+ *                 nullable: true
  *                 example: "Almacén Principal"
- *               minStock:
- *                 type: integer
- *                 minimum: 0
- *                 example: 10
- *               maxStock:
- *                 type: integer
- *                 minimum: 0
- *                 example: 1000
  *     responses:
  *       201:
  *         description: Registro de inventario creado exitosamente
@@ -72,16 +65,21 @@ import {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         productId:
  *                           type: string
+ *                           format: uuid
  *                         quantity:
  *                           type: integer
  *                         location:
  *                           type: string
- *                         minStock:
- *                           type: integer
- *                         maxStock:
- *                           type: integer
+ *                           nullable: true
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Datos de entrada inválidos
  *         content:
@@ -229,25 +227,27 @@ export async function getInventoryByIdController(req: Request, res: Response) {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         productId:
  *                           type: string
+ *                           format: uuid
  *                         quantity:
  *                           type: integer
  *                         location:
  *                           type: string
- *                         minStock:
- *                           type: integer
- *                         maxStock:
- *                           type: integer
+ *                           nullable: true
  *                         product:
  *                           type: object
  *                           properties:
  *                             id:
  *                               type: string
+ *                               format: uuid
+ *                             sku:
+ *                               type: string
  *                             name:
  *                               type: string
- *                             description:
- *                               type: string
+ *                             price:
+ *                               type: number
  *       401:
  *         description: No autorizado
  *         content:

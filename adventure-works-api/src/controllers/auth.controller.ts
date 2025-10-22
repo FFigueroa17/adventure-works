@@ -20,8 +20,7 @@ import { AuthError, getCurrentUser, loginUser, registerUser } from "../services/
  *             required:
  *               - email
  *               - password
- *               - firstName
- *               - lastName
+ *               - name
  *             properties:
  *               email:
  *                 type: string
@@ -29,14 +28,19 @@ import { AuthError, getCurrentUser, loginUser, registerUser } from "../services/
  *                 example: usuario@ejemplo.com
  *               password:
  *                 type: string
- *                 minLength: 6
- *                 example: contraseña123
- *               firstName:
+ *                 minLength: 8
+ *                 pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)'
+ *                 example: Password123
+ *                 description: Debe contener al menos una letra minúscula, una mayúscula y un número
+ *               name:
  *                 type: string
- *                 example: Juan
- *               lastName:
+ *                 maxLength: 255
+ *                 example: Juan Pérez
+ *               roleId:
  *                 type: string
- *                 example: Pérez
+ *                 format: uuid
+ *                 nullable: true
+ *                 example: 550e8400-e29b-41d4-a716-446655440000
  *     responses:
  *       201:
  *         description: Usuario registrado exitosamente
@@ -50,15 +54,27 @@ import { AuthError, getCurrentUser, loginUser, registerUser } from "../services/
  *                     data:
  *                       type: object
  *                       properties:
- *                         id:
- *                           type: string
- *                         email:
- *                           type: string
- *                         firstName:
- *                           type: string
- *                         lastName:
- *                           type: string
- *                         roleId:
+ *                         user:
+ *                           type: object
+ *                           properties:
+ *                             id:
+ *                               type: string
+ *                               format: uuid
+ *                             email:
+ *                               type: string
+ *                               format: email
+ *                             name:
+ *                               type: string
+ *                             role:
+ *                               type: object
+ *                               nullable: true
+ *                               properties:
+ *                                 id:
+ *                                   type: string
+ *                                   format: uuid
+ *                                 name:
+ *                                   type: string
+ *                         token:
  *                           type: string
  *       400:
  *         description: Datos de entrada inválidos
@@ -132,7 +148,8 @@ export async function register(req: Request, res: Response) {
  *                 example: usuario@ejemplo.com
  *               password:
  *                 type: string
- *                 example: contraseña123
+ *                 minLength: 8
+ *                 example: Password123
  *     responses:
  *       200:
  *         description: Usuario autenticado exitosamente
@@ -151,14 +168,21 @@ export async function register(req: Request, res: Response) {
  *                           properties:
  *                             id:
  *                               type: string
+ *                               format: uuid
  *                             email:
  *                               type: string
- *                             firstName:
+ *                               format: email
+ *                             name:
  *                               type: string
- *                             lastName:
- *                               type: string
- *                             roleId:
- *                               type: string
+ *                             role:
+ *                               type: object
+ *                               nullable: true
+ *                               properties:
+ *                                 id:
+ *                                   type: string
+ *                                   format: uuid
+ *                                 name:
+ *                                   type: string
  *                         token:
  *                           type: string
  *                           description: Token JWT para autenticación
@@ -233,25 +257,26 @@ export async function login(req: Request, res: Response) {
  *                     data:
  *                       type: object
  *                       properties:
- *                         id:
- *                           type: string
- *                         email:
- *                           type: string
- *                         firstName:
- *                           type: string
- *                         lastName:
- *                           type: string
- *                         roleId:
- *                           type: string
- *                         role:
+ *                         user:
  *                           type: object
  *                           properties:
  *                             id:
  *                               type: string
+ *                               format: uuid
+ *                             email:
+ *                               type: string
+ *                               format: email
  *                             name:
  *                               type: string
- *                             description:
- *                               type: string
+ *                             role:
+ *                               type: object
+ *                               nullable: true
+ *                               properties:
+ *                                 id:
+ *                                   type: string
+ *                                   format: uuid
+ *                                 name:
+ *                                   type: string
  *       401:
  *         description: Token de autenticación inválido o expirado
  *         content:

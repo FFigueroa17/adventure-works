@@ -72,9 +72,7 @@ export async function login(req: Request, res: Response) {
  *             required:
  *               - email
  *               - password
- *               - firstName
- *               - lastName
- *               - roleId
+ *               - name
  *             properties:
  *               email:
  *                 type: string
@@ -82,17 +80,18 @@ export async function login(req: Request, res: Response) {
  *                 example: usuario@ejemplo.com
  *               password:
  *                 type: string
- *                 minLength: 6
- *                 example: contraseña123
- *               firstName:
+ *                 minLength: 8
+ *                 maxLength: 128
+ *                 example: Password123
+ *               name:
  *                 type: string
- *                 example: Juan
- *               lastName:
- *                 type: string
- *                 example: Pérez
+ *                 maxLength: 255
+ *                 example: Juan Pérez
  *               roleId:
  *                 type: string
- *                 example: "role-123"
+ *                 format: uuid
+ *                 nullable: true
+ *                 example: "550e8400-e29b-41d4-a716-446655440000"
  *     responses:
  *       201:
  *         description: Usuario creado exitosamente
@@ -108,14 +107,22 @@ export async function login(req: Request, res: Response) {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         email:
  *                           type: string
- *                         firstName:
- *                           type: string
- *                         lastName:
+ *                           format: email
+ *                         name:
  *                           type: string
  *                         roleId:
  *                           type: string
+ *                           format: uuid
+ *                           nullable: true
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Datos de entrada inválidos
  *         content:
@@ -223,15 +230,20 @@ export async function createUserController(req: Request, res: Response) {
  *                         properties:
  *                           id:
  *                             type: string
+ *                             format: uuid
  *                           email:
  *                             type: string
- *                           firstName:
- *                             type: string
- *                           lastName:
+ *                             format: email
+ *                           name:
  *                             type: string
  *                           roleId:
  *                             type: string
+ *                             format: uuid
+ *                             nullable: true
  *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           updatedAt:
  *                             type: string
  *                             format: date-time
  *                     pagination:
@@ -311,22 +323,24 @@ export async function getAllUsersController(req: Request, res: Response) {
  *                       properties:
  *                         id:
  *                           type: string
+ *                           format: uuid
  *                         email:
  *                           type: string
- *                         firstName:
- *                           type: string
- *                         lastName:
+ *                           format: email
+ *                         name:
  *                           type: string
  *                         roleId:
  *                           type: string
+ *                           format: uuid
+ *                           nullable: true
  *                         role:
  *                           type: object
+ *                           nullable: true
  *                           properties:
  *                             id:
  *                               type: string
+ *                               format: uuid
  *                             name:
- *                               type: string
- *                             description:
  *                               type: string
  *                         createdAt:
  *                           type: string

@@ -1,13 +1,13 @@
 import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 
 import type { User } from "../db/schema.ts";
 import type { LoginInput, RegisterInput } from "../schemas/auth.schema.ts";
 
+import { env } from "../../env.ts";
 import { db } from "../db/connection.ts";
 import { roles, users } from "../db/schema.ts";
-import { eq } from "drizzle-orm";
-import { env } from "../../env.ts";
 
 /**
  * Error personalizado para autenticación
@@ -31,12 +31,12 @@ const JWT_EXPIRES_IN = env.JWT_EXPIRES_IN;
 /**
  * Interfaz para el payload del JWT
  */
-interface JWTPayload {
+type JWTPayload = {
   userId: string;
   email: string;
   iat?: number;
   exp?: number;
-}
+};
 
 /**
  * Genera un hash de contraseña usando bcrypt
@@ -73,7 +73,8 @@ export function generateToken(user: Pick<User, "id" | "email">): string {
 export function verifyToken(token: string): JWTPayload {
   try {
     return jwt.verify(token, JWT_SECRET) as JWTPayload;
-  } catch (error) {
+  }
+  catch (error) {
     throw new AuthError("Token inválido o expirado", 401);
   }
 }
@@ -134,7 +135,7 @@ export async function registerUser(data: RegisterInput): Promise<{
         .from(roles)
         .where(eq(roles.id, newUser.roleId))
         .limit(1);
-      
+
       if (role) {
         roleInfo = { id: role.id, name: role.name };
       }
@@ -153,7 +154,8 @@ export async function registerUser(data: RegisterInput): Promise<{
       },
       token,
     };
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       throw error;
     }
@@ -197,7 +199,7 @@ export async function loginUser(credentials: LoginInput): Promise<{
         .from(roles)
         .where(eq(roles.id, user.roleId))
         .limit(1);
-      
+
       if (role) {
         roleInfo = { id: role.id, name: role.name };
       }
@@ -216,7 +218,8 @@ export async function loginUser(credentials: LoginInput): Promise<{
       },
       token,
     };
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       throw error;
     }
@@ -255,7 +258,7 @@ export async function getCurrentUser(token: string): Promise<{
         .from(roles)
         .where(eq(roles.id, user.roleId))
         .limit(1);
-      
+
       if (role) {
         roleInfo = { id: role.id, name: role.name };
       }
@@ -270,7 +273,8 @@ export async function getCurrentUser(token: string): Promise<{
         role: roleInfo,
       },
     };
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       throw error;
     }
@@ -297,7 +301,8 @@ export async function getUserRole(userId: string): Promise<{ name: string } | nu
     }
 
     return { name: user.roleName };
-  } catch (error) {
+  }
+  catch (error) {
     throw new AuthError("Error al obtener el rol del usuario", 500);
   }
 }

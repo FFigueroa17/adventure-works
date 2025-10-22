@@ -1,9 +1,11 @@
 import { Router } from "express";
 
 import authRoutes from "./auth.route.ts";
+import dteRoutes from "./dte.route.ts";
 import inventoryRoutes from "./inventory.route.ts";
 import productRoutes from "./product.route.ts";
 import roleRoutes from "./role.route.ts";
+import salesRoutes from "./sales.route.ts";
 import salesOrderDetailRoutes from "./sales-order-detail.route.ts";
 import salesOrderHeaderRoutes from "./sales-order-header.route.ts";
 import userRoutes from "./user.route.ts";
@@ -25,8 +27,14 @@ router.use("/products", productRoutes);
 // Rutas de inventario
 router.use("/inventory", inventoryRoutes);
 
+// Rutas de ventas
+router.use("/sales", salesRoutes);
+
 // Rutas de órdenes de venta
 router.use("/sales-order-headers", salesOrderHeaderRoutes);
 router.use("/sales-order-details", salesOrderDetailRoutes);
+
+// Rutas de DTEs (Documentos Tributarios Electrónicos)
+router.use("/dtes", dteRoutes);
 
 export default router;

@@ -1,7 +1,7 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 import { tokenHeaderSchema } from "../schemas/auth.schema.ts";
-import { AuthError, verifyToken, getUserRole } from "../services/auth.service.ts";
+import { AuthError, getUserRole, verifyToken } from "../services/auth.service.ts";
 
 /**
  * Middleware para verificar la autenticación JWT
@@ -10,7 +10,7 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
   try {
     // Verificar que el header Authorization esté presente
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader) {
       res.status(401).json({
         success: false,
@@ -22,7 +22,7 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
 
     // Validar formato del header
     const validation = tokenHeaderSchema.safeParse({ authorization: authHeader });
-    
+
     if (!validation.success) {
       res.status(401).json({
         success: false,
@@ -45,7 +45,8 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
     };
 
     next();
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof AuthError) {
       res.status(error.status).json({
         success: false,
@@ -69,14 +70,14 @@ export function authenticateToken(req: Request, res: Response, next: NextFunctio
 export function optionalAuth(req: Request, res: Response, next: NextFunction) {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader) {
       next();
       return;
     }
 
     const validation = tokenHeaderSchema.safeParse({ authorization: authHeader });
-    
+
     if (!validation.success) {
       next();
       return;
@@ -91,7 +92,8 @@ export function optionalAuth(req: Request, res: Response, next: NextFunction) {
     };
 
     next();
-  } catch (error) {
+  }
+  catch (error) {
     // En caso de error, continuar sin autenticación
     next();
   }
@@ -141,8 +143,8 @@ export function authorize(allowedRoles: string[] = [], restrictedRoutes: string[
       // Verificar rutas restringidas para ciertos roles
       if (restrictedRoutes.length > 0) {
         const currentPath = req.path;
-        const isRestrictedRoute = restrictedRoutes.some(route => 
-          currentPath.startsWith(route)
+        const isRestrictedRoute = restrictedRoutes.some(route =>
+          currentPath.startsWith(route),
         );
 
         if (isRestrictedRoute && !allowedRoles.includes(userRole.name)) {
@@ -158,7 +160,8 @@ export function authorize(allowedRoles: string[] = [], restrictedRoutes: string[
       // Agregar información del rol al request
       (req as any).user.role = userRole.name;
       next();
-    } catch (error) {
+    }
+    catch (error) {
       if (error instanceof AuthError) {
         res.status(error.status).json({
           success: false,

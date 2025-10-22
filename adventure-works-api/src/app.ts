@@ -9,8 +9,10 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
+import swaggerUi from "swagger-ui-express";
 
 import { env } from "../env.ts";
+import { swaggerSpec } from "./config/swagger.ts";
 import { errorHandler, notFound } from "./middleware/error-handler.ts";
 import router from "./routes/index.ts";
 
@@ -52,17 +54,34 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 /**
- * Health check endpoint.
- *
- * @route GET /health
- * @returns {object} 200 - Service status, timestamp, and name.
- *
- * Example response:
- * {
- *   "status": "OK",
- *   "timestamp": "2024-01-01T00:00:00.000Z",
- *   "service": "Adventure Works API"
- * }
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Verificar estado del servicio
+ *     description: Endpoint de salud para verificar que la API está funcionando correctamente
+ *     tags: [Sistema]
+ *     responses:
+ *       200:
+ *         description: Servicio funcionando correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: "OK"
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   example: "2024-01-01T00:00:00.000Z"
+ *                 service:
+ *                   type: string
+ *                   example: "Adventure Works API"
+ *               required:
+ *                 - status
+ *                 - timestamp
+ *                 - service
  */
 app.get("/health", (req, res) => {
   res.status(200).json({
@@ -76,6 +95,15 @@ app.get("/health", (req, res) => {
  * Routes.
  */
 app.use("/api", router);
+
+/**
+ * Swagger documentation.
+ * Serves the API documentation at /api-docs endpoint.
+ */
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: ".swagger-ui .topbar { display: none }",
+  customSiteTitle: "Adventure Works API Documentation",
+}));
 
 /**
  * Middleware to handle 404 Not Found errors.

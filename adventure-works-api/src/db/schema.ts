@@ -137,6 +137,45 @@ export const salesOrderDetail = pgTable("sales_order_detail", {
 ]);
 
 /**
+ * DTE (Documento Tributario Electrónico) table
+ * Almacena los documentos tributarios electrónicos asociados a las órdenes de venta
+ * Cumple con las normas del Ministerio de Hacienda de El Salvador
+ */
+export const dte = pgTable("dte", {
+  id: uuid("id").primaryKey().defaultRandom(),
+
+  // Información del cliente
+  customer: text("customer"),
+  customerEmail: text("customer_email"),
+  customerAddress: text("customer_address"),
+  customerDui: varchar("customer_dui", { length: 20 }),
+  customerPhone: varchar("customer_phone", { length: 20 }),
+  customerNit: varchar("customer_nit", { length: 20 }),
+
+  // Método de pago: Tarjeta de crédito, Transferencia o Efectivo
+  payMethod: varchar("pay_method", { length: 20 })
+    .notNull()
+    .$type<"CREDIT_CARD" | "TRANSFER" | "CASH">(),
+
+  // Tipo de documento: Factura o Crédito Fiscal
+  docType: varchar("doc_type", { length: 20 })
+    .notNull()
+    .$type<"BILL" | "TAX_CREDIT">(),
+
+  // Relación con la orden de venta
+  salesOrderId: uuid("sales_order_id")
+    .notNull()
+    .references(() => salesOrderHeader.id, { onDelete: "cascade" })
+    .unique(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, t => [
+  index("ix_dte_sales_order").on(t.salesOrderId),
+  uniqueIndex("ux_dte_sales_order").on(t.salesOrderId),
+]);
+
+/**
  * User relations: Link users to their orders and role.
  */
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -184,6 +223,10 @@ export const salesOrderHeaderRelations = relations(salesOrderHeader, ({ one, man
     references: [users.id],
   }),
   items: many(salesOrderDetail),
+  dte: one(dte, {
+    fields: [salesOrderHeader.id],
+    references: [dte.salesOrderId],
+  }),
 }));
 
 /**
@@ -197,6 +240,16 @@ export const salesOrderDetailRelations = relations(salesOrderDetail, ({ one }) =
   product: one(products, {
     fields: [salesOrderDetail.productId],
     references: [products.id],
+  }),
+}));
+
+/**
+ * DTE relations: links a DTE document to its sales order.
+ */
+export const dteRelations = relations(dte, ({ one }) => ({
+  salesOrder: one(salesOrderHeader, {
+    fields: [dte.salesOrderId],
+    references: [salesOrderHeader.id],
   }),
 }));
 
@@ -228,6 +281,10 @@ export const selectSalesOrderHeaderSchema = createSelectSchema(salesOrderHeader)
 export const insertSalesOrderDetailSchema = createInsertSchema(salesOrderDetail);
 export const selectSalesOrderDetailSchema = createSelectSchema(salesOrderDetail);
 
+// DTE schemas
+export const insertDteSchema = createInsertSchema(dte);
+export const selectDteSchema = createSelectSchema(dte);
+
 /**
  * Type exports
  */
@@ -255,3 +312,7 @@ export type NewSalesOrderHeader = typeof salesOrderHeader.$inferInsert;
 // Sales Order Detail
 export type SalesOrderDetail = typeof salesOrderDetail.$inferSelect;
 export type NewSalesOrderDetail = typeof salesOrderDetail.$inferInsert;
+
+// DTE
+export type Dte = typeof dte.$inferSelect;
+export type NewDte = typeof dte.$inferInsert;

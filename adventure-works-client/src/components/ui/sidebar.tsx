@@ -249,7 +249,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <RiLayoutLeftLine className="size-5.5" size={22} aria-hidden="true" />
+      <RiLayoutLeftLine className="size-5.5" size={20} aria-hidden="true" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
@@ -568,6 +568,7 @@ function SidebarMenuSkeleton({
   showIcon?: boolean;
 }) {
   const width = React.useMemo(() => {
+    // eslint-disable-next-line react-hooks/purity
     return `${Math.floor(Math.random() * 40) + 50}%`;
   }, []);
 

@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   createInventoryController,
+  createProductWithInventoryController,
   deleteInventoryController,
   getAllInventoryController,
   getInventoryByIdController,
@@ -9,10 +10,11 @@ import {
   updateInventoryController,
   updateStockController,
 } from "../controllers/inventory.controller.ts";
-import { authenticateToken, requireAdminOrVendor } from "../middleware/auth.ts";
+import { authenticateToken, requireAdmin, requireAdminOrVendor } from "../middleware/auth.ts";
 import { validateBody, validateParams, validateQuery } from "../middleware/validations.ts";
 import {
   createInventorySchema,
+  createProductWithInventorySchema,
   inventoryParamsSchema,
   inventoryQuerySchema,
   stockOperationSchema,
@@ -20,6 +22,18 @@ import {
 } from "../schemas/inventory.schema.ts";
 
 const router = Router();
+
+/**
+ * POST /inventory/product-with-inventory
+ * Crea un producto con su inventario asociado (SOLO ADMIN)
+ */
+router.post(
+  "/product-with-inventory",
+  authenticateToken,
+  requireAdmin(),
+  validateBody(createProductWithInventorySchema),
+  createProductWithInventoryController,
+);
 
 /**
  * POST /inventory

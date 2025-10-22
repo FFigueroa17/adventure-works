@@ -4,6 +4,7 @@ import {
   createProductController,
   deleteProductController,
   getAllProductsController,
+  getAllProductsWithInventoryController,
   getProductByIdController,
   updateProductController,
 } from "../controllers/product.controller.ts";
@@ -40,6 +41,18 @@ router.get(
   requireAdminOrVendor(),
   validateQuery(productQuerySchema),
   getAllProductsController,
+);
+
+/**
+ * GET /products/with-inventory
+ * Obtiene todos los productos con sus datos de inventario (quantity y location) (ADMIN y VENDEDOR)
+ */
+router.get(
+  "/with-inventory",
+  authenticateToken,
+  requireAdminOrVendor(),
+  validateQuery(productQuerySchema),
+  getAllProductsWithInventoryController,
 );
 
 /**

@@ -72,6 +72,38 @@ export const stockOperationSchema = z.object({
 });
 
 /**
+ * Schema para validar la creación de producto con inventario
+ */
+export const createProductWithInventorySchema = z.object({
+  sku: z
+    .string()
+    .min(1, "El SKU es requerido")
+    .max(64, "El SKU no puede exceder 64 caracteres")
+    .trim(),
+  name: z
+    .string()
+    .min(1, "El nombre del producto es requerido")
+    .max(255, "El nombre no puede exceder 255 caracteres")
+    .trim(),
+  description: z
+    .string()
+    .optional()
+    .nullable(),
+  price: z
+    .number()
+    .positive("El precio debe ser mayor a 0")
+    .multipleOf(0.01, "El precio debe tener máximo 2 decimales"),
+  quantity: z
+    .number()
+    .int("La cantidad debe ser un número entero")
+    .min(0, "La cantidad no puede ser negativa"),
+  location: z
+    .string()
+    .optional()
+    .nullable(),
+});
+
+/**
  * Tipos TypeScript derivados de los schemas
  */
 export type CreateInventoryInput = z.infer<typeof createInventorySchema>;
@@ -79,3 +111,4 @@ export type UpdateInventoryInput = z.infer<typeof updateInventorySchema>;
 export type InventoryQueryParams = z.infer<typeof inventoryQuerySchema>;
 export type InventoryParams = z.infer<typeof inventoryParamsSchema>;
 export type StockOperationInput = z.infer<typeof stockOperationSchema>;
+export type CreateProductWithInventoryInput = z.infer<typeof createProductWithInventorySchema>;

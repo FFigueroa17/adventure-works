@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import type {
   CreateInventoryInput,
+  CreateProductWithInventoryInput,
   InventoryParams,
   InventoryQueryParams,
   StockOperationInput,
@@ -10,6 +11,7 @@ import type {
 
 import {
   createInventory,
+  createProductWithInventory,
   deleteInventory,
   getAllInventory,
   getInventoryById,
@@ -466,6 +468,174 @@ export async function deleteInventoryController(req: Request, res: Response) {
       success: true,
       message: "Registro de inventario eliminado exitosamente",
       data: null,
+    });
+  }
+  catch (error) {
+    if (error instanceof InventoryError) {
+      res.status(error.status).json({
+        success: false,
+        message: error.message,
+        data: null,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      success: false,
+      message: "Error interno del servidor",
+      data: null,
+    });
+  }
+}
+
+/**
+ * @swagger
+ * /api/inventory/product-with-inventory:
+ *   post:
+ *     summary: Crear producto con inventario
+ *     description: Crea un nuevo producto y su registro de inventario asociado en una sola operación
+ *     tags: [Inventario]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - sku
+ *               - name
+ *               - price
+ *               - quantity
+ *             properties:
+ *               sku:
+ *                 type: string
+ *                 maxLength: 64
+ *                 example: "PROD-001"
+ *                 description: Código SKU único del producto
+ *               name:
+ *                 type: string
+ *                 maxLength: 255
+ *                 example: "Laptop HP"
+ *                 description: Nombre del producto
+ *               description:
+ *                 type: string
+ *                 nullable: true
+ *                 example: "Laptop HP con procesador Intel Core i5"
+ *                 description: Descripción del producto
+ *               price:
+ *                 type: number
+ *                 minimum: 0.01
+ *                 example: 799.99
+ *                 description: Precio del producto
+ *               quantity:
+ *                 type: integer
+ *                 minimum: 0
+ *                 example: 50
+ *                 description: Cantidad inicial en inventario
+ *               location:
+ *                 type: string
+ *                 nullable: true
+ *                 example: "Almacén Principal"
+ *                 description: Ubicación del inventario
+ *     responses:
+ *       201:
+ *         description: Producto e inventario creados exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         product:
+ *                           type: object
+ *                           properties:
+ *                             id:
+ *                               type: string
+ *                               format: uuid
+ *                             sku:
+ *                               type: string
+ *                             name:
+ *                               type: string
+ *                             description:
+ *                               type: string
+ *                               nullable: true
+ *                             price:
+ *                               type: string
+ *                             isActive:
+ *                               type: boolean
+ *                             createdAt:
+ *                               type: string
+ *                               format: date-time
+ *                             updatedAt:
+ *                               type: string
+ *                               format: date-time
+ *                         inventory:
+ *                           type: object
+ *                           properties:
+ *                             id:
+ *                               type: string
+ *                               format: uuid
+ *                             productId:
+ *                               type: string
+ *                               format: uuid
+ *                             quantity:
+ *                               type: integer
+ *                             location:
+ *                               type: string
+ *                               nullable: true
+ *                             createdAt:
+ *                               type: string
+ *                               format: date-time
+ *                             updatedAt:
+ *                               type: string
+ *                               format: date-time
+ *       400:
+ *         description: Datos de entrada inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       401:
+ *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: Sin permisos suficientes (requiere rol ADMIN)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Ya existe un producto con este SKU
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       500:
+ *         description: Error interno del servidor
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+export async function createProductWithInventoryController(req: Request, res: Response) {
+  const data = req.body as CreateProductWithInventoryInput;
+
+  try {
+    const result = await createProductWithInventory(data);
+
+    res.status(201).json({
+      success: true,
+      message: "Producto e inventario creados exitosamente",
+      data: result,
     });
   }
   catch (error) {

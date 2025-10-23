@@ -17,6 +17,7 @@ import * as z from "zod/v4";
 import { authSchema } from "@/app/auth/_lib/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { signInAction } from "@/lib/auth/actions";
 
 export function UserAuthForm({
   className,
@@ -32,8 +33,12 @@ export function UserAuthForm({
   });
 
   async function onSubmit(data: z.infer<typeof authSchema>) {
-    // Do something with the form values.
-    console.log(data);
+    const formData = new FormData();
+    formData.append("email", data.email);
+    formData.append("password", data.password);
+    formData.append("rememberMe", data.rememberMe?.toString() ?? "false");
+   
+    await signInAction(formData);
   }
 
   return (
@@ -51,6 +56,7 @@ export function UserAuthForm({
                 <Input
                   {...field}
                   id="auth-form-email"
+                  name="email"
                   placeholder="nombre@ejemplo.com"
                   type="email"
                   aria-invalid={fieldState.invalid}
@@ -71,6 +77,7 @@ export function UserAuthForm({
                 <Input
                   {...field}
                   id="auth-form-password"
+                  name="password"
                   placeholder="Ingresa tu contraseña"
                   type="password"
                   aria-invalid={fieldState.invalid}

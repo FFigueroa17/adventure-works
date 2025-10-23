@@ -36,11 +36,11 @@ export function SalesProductCard({ product }: SalesProductCardProps) {
       <div className="flex flex-col gap-3 w-[45%]">
         {/* Product Image */}
         <Image
-          width={200}
+          width={400}
           height={400}
           src={product.image}
           alt={product.name}
-          className="w-full h-auto object-cover rounded-lg"
+          className="w-full h-auto object-cover rounded-lg aspect-5/6"
         />
 
         {/* Quantity Controls */}
@@ -56,9 +56,7 @@ export function SalesProductCard({ product }: SalesProductCardProps) {
           </Button>
           <div className="flex items-center gap-1 bg-sidebar-accent px-1.5 py-0.5 rounded-md">
             <X className="size-2.5 text-muted-foreground" />
-            <span className="text-sm">
-              {quantity}
-            </span>
+            <span className="text-sm">{quantity}</span>
           </div>
           <Button
             size="icon"

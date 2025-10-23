@@ -84,11 +84,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <Image
           src="/adventure-works-logo.svg"
           alt="Adventure Works Logo"
-          width={120}
-          height={120}
+          width={133}
+          height={52}
           className="mx-auto"
         />
-        <hr className="border-t border-border mx-2 -mt-px" />
+        <hr className="border-t border-border mx-2 -mt-px object-cover" />
         <SearchForm className="mt-3" />
       </SidebarHeader>
       <SidebarContent>

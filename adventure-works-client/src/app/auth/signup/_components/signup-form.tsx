@@ -56,6 +56,7 @@ export function UserSignupForm({
                   <Input
                     {...field}
                     id="signup-form-name"
+                    name="name"
                     placeholder="Tu nombre"
                     aria-invalid={fieldState.invalid}
                     disabled={form.formState.isSubmitting}
@@ -77,6 +78,7 @@ export function UserSignupForm({
                   <Input
                     {...field}
                     id="signup-form-lastname"
+                    name="lastName"
                     placeholder="Tus apellidos"
                     aria-invalid={fieldState.invalid}
                     disabled={form.formState.isSubmitting}
@@ -101,6 +103,7 @@ export function UserSignupForm({
                 <Input
                   {...field}
                   id="signup-form-email"
+                  name="email"
                   placeholder="tu@email.com"
                   type="email"
                   aria-invalid={fieldState.invalid}
@@ -126,6 +129,7 @@ export function UserSignupForm({
                   <Input
                     {...field}
                     id="signup-form-password"
+                    name="password"
                     placeholder="Tu contraseña"
                     type={showPassword ? "text" : "password"}
                     aria-invalid={fieldState.invalid}

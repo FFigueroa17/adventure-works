@@ -1,3 +1,5 @@
+"use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +13,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Settings, User, LogOut } from "lucide-react";
+import { signOut } from "@/lib/auth/actions";
 
 export default function UserDropdown() {
+  const handleSignOut = async () => {
+    await signOut();
+  };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -49,9 +55,9 @@ export default function UserDropdown() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleSignOut}>
           <LogOut size={16} className="opacity-60" aria-hidden="true" />
-          <span>Sign out</span>
+          <span>Cerrar sesión</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

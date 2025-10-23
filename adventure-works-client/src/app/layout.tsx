@@ -2,6 +2,8 @@ import { Reddit_Mono, Inter } from "next/font/google";
 
 import "./globals.css";
 import Providers from "@/lib/providers";
+import { SessionProvider } from "@/lib/session/session-provider";
+import { getCurrentUser } from "@/lib/dal/auth";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -13,17 +15,20 @@ const fontMono = Reddit_Mono({
   variable: "--font-mono",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUser();
   return (
     <html lang="en" className="dark scheme-only-dark">
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          <SessionProvider initialUser={user}>{children}</SessionProvider>
+        </Providers>
       </body>
     </html>
   );

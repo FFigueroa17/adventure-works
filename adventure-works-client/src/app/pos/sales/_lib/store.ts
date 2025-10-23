@@ -1,0 +1,166 @@
+import { create } from "zustand";
+import { CartItem, PaymentMethod, SalesStep, CustomerData } from "./types";
+import { Product } from "../../products/_lib/types";
+import { TAX_RATE } from "./constants";
+
+interface SalesStore {
+  // Cart state
+  cartItems: CartItem[];
+
+  // Payment state
+  paymentMethod: PaymentMethod;
+  cashReceived: number;
+  discountPercentage: number;
+
+  // Customer data
+  customerData: CustomerData | null;
+
+  // Step management
+  currentStep: SalesStep;
+
+  // Cart actions
+  addToCart: (product: Product, quantity: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  clearCart: () => void;
+
+  // Payment actions
+  setPaymentMethod: (method: PaymentMethod) => void;
+  setCashReceived: (amount: number) => void;
+  setDiscountPercentage: (percentage: number) => void;
+
+  // Customer actions
+  setCustomerData: (data: CustomerData) => void;
+
+  // Step actions
+  setCurrentStep: (step: SalesStep) => void;
+
+  // Computed values
+  getSubtotal: () => number;
+  getDiscountAmount: () => number;
+  getTax: () => number;
+  getTotal: () => number;
+  getChange: () => number;
+}
+
+export const useSalesStore = create<SalesStore>((set, get) => ({
+  // Initial state
+  cartItems: [],
+  paymentMethod: "credit",
+  cashReceived: 0,
+  discountPercentage: 0,
+  customerData: null,
+  currentStep: "cart",
+
+  // Cart actions
+  addToCart: (product, quantity) => {
+    set((state) => {
+      const existingItem = state.cartItems.find(
+        (item) => item.product.id === product.id
+      );
+
+      if (existingItem) {
+        return {
+          cartItems: state.cartItems.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          ),
+        };
+      }
+
+      return {
+        cartItems: [...state.cartItems, { product, quantity }],
+      };
+    });
+  },
+
+  removeFromCart: (productId) => {
+    set((state) => ({
+      cartItems: state.cartItems.filter(
+        (item) => item.product.id !== productId
+      ),
+    }));
+  },
+
+  updateQuantity: (productId, quantity) => {
+    if (quantity <= 0) {
+      get().removeFromCart(productId);
+      return;
+    }
+
+    set((state) => ({
+      cartItems: state.cartItems.map((item) =>
+        item.product.id === productId ? { ...item, quantity } : item
+      ),
+    }));
+  },
+
+  clearCart: () => {
+    set({
+      cartItems: [],
+      paymentMethod: "credit",
+      cashReceived: 0,
+      customerData: null,
+      currentStep: "cart",
+    });
+  },
+
+  // Payment actions
+  setPaymentMethod: (method) => {
+    set({ paymentMethod: method, cashReceived: 0 });
+  },
+
+  setCashReceived: (amount) => {
+    set({ cashReceived: amount });
+  },
+
+  setDiscountPercentage: (percentage) => {
+    set({ discountPercentage: Math.max(0, Math.min(100, percentage)) });
+  },
+
+  // Customer actions
+  setCustomerData: (data) => {
+    set({ customerData: data });
+  },
+
+  // Step actions
+  setCurrentStep: (step) => {
+    set({ currentStep: step });
+  },
+
+  // Computed values
+  getSubtotal: () => {
+    const { cartItems } = get();
+    return cartItems.reduce(
+      (total, item) => total + item.product.price * item.quantity,
+      0
+    );
+  },
+
+  getDiscountAmount: () => {
+    const { discountPercentage } = get();
+    const subtotal = get().getSubtotal();
+    return (subtotal * discountPercentage) / 100;
+  },
+
+  getTax: () => {
+    const subtotal = get().getSubtotal();
+    const discount = get().getDiscountAmount();
+    return (subtotal - discount) * TAX_RATE;
+  },
+
+  getTotal: () => {
+    const subtotal = get().getSubtotal();
+    const discount = get().getDiscountAmount();
+    const tax = get().getTax();
+    return subtotal - discount + tax;
+  },
+
+  getChange: () => {
+    const { paymentMethod, cashReceived } = get();
+    if (paymentMethod !== "cash") return 0;
+    const total = get().getTotal();
+    return Math.max(0, cashReceived - total);
+  },
+}));

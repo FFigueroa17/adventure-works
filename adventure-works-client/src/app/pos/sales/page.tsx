@@ -1,0 +1,19 @@
+import { SalesView } from "./_components/sales-view";
+
+export default function SalesPage() {
+  return (
+    <div className="space-y-6 relative">
+      {/* Page intro */}
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold">Ventas</h1>
+        <p className="text-sm text-muted-foreground max-w-lg leading-relaxed text-pretty">
+          Gestiona tus ventas de productos. Selecciona productos, agrega al
+          carrito y completa la información del cliente.
+        </p>
+      </div>
+
+      {/* Sales View */}
+      <SalesView />
+    </div>
+  );
+}

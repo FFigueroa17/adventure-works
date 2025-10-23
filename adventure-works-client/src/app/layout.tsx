@@ -1,6 +1,7 @@
 import { Reddit_Mono, Inter } from "next/font/google";
 
 import "./globals.css";
+import Providers from "@/lib/providers";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -22,7 +23,7 @@ export default function RootLayout({
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

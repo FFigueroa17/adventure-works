@@ -2,8 +2,8 @@ import { z } from "zod/v4";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-  PORT: z.coerce.number().default(3000),
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  PORT: z.coerce.number().default(3001),
+  DATABASE_URL: z.string().optional().default("postgresql://user:pass@localhost:5432/temp"),
 });
 
 try {

@@ -47,6 +47,14 @@ export const createDteSchema = z.object({
     .enum(["BILL", "TAX_CREDIT"], {
       message: "El tipo de documento debe ser: BILL o TAX_CREDIT",
     }),
+  numControl: z
+    .string()
+    .min(1, "El número de control es requerido")
+    .trim(),
+  seal: z
+    .string()
+    .min(1, "El sello es requerido")
+    .trim(),
   salesOrderId: z
     .string()
     .uuid("El ID de la orden de venta debe ser un UUID válido"),
@@ -100,6 +108,16 @@ export const updateDteSchema = z.object({
     .enum(["BILL", "TAX_CREDIT"], {
       message: "El tipo de documento debe ser: BILL o TAX_CREDIT",
     })
+    .optional(),
+  numControl: z
+    .string()
+    .min(1, "El número de control es requerido")
+    .trim()
+    .optional(),
+  seal: z
+    .string()
+    .min(1, "El sello es requerido")
+    .trim()
     .optional(),
   salesOrderId: z
     .string()

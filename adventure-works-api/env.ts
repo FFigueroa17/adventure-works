@@ -49,6 +49,9 @@ const envSchema = z.object({
   // JWT Configuration
   JWT_SECRET: z.string().min(32, "JWT_SECRET debe tener al menos 32 caracteres"),
   JWT_EXPIRES_IN: z.string().default("24h"),
+
+  // MH Simulator API
+  MH_SIMULATOR_URL: z.string().url().default("http://localhost:3001"),
 });
 
 // Type for the validated environment

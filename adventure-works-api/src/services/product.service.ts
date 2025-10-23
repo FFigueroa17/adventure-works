@@ -45,6 +45,9 @@ export async function createProduct(data: CreateProductInput): Promise<Product> 
         name: data.name,
         description: data.description,
         price: data.price.toString(),
+        image: data.image,
+        provider: data.provider,
+        category: data.category,
         isActive: data.isActive,
       })
       .returning();

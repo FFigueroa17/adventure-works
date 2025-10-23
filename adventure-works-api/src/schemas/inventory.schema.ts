@@ -93,6 +93,18 @@ export const createProductWithInventorySchema = z.object({
     .number()
     .positive("El precio debe ser mayor a 0")
     .multipleOf(0.01, "El precio debe tener máximo 2 decimales"),
+  image: z
+    .string()
+    .min(1, "La imagen es requerida")
+    .trim(),
+  provider: z
+    .string()
+    .min(1, "El proveedor es requerido")
+    .trim(),
+  category: z
+    .string()
+    .min(1, "La categoría es requerida")
+    .trim(),
   quantity: z
     .number()
     .int("La cantidad debe ser un número entero")

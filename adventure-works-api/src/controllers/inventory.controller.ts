@@ -250,6 +250,12 @@ export async function getInventoryByIdController(req: Request, res: Response) {
  *                               type: string
  *                             price:
  *                               type: number
+ *                             image:
+ *                               type: string
+ *                             provider:
+ *                               type: string
+ *                             category:
+ *                               type: string
  *       401:
  *         description: No autorizado
  *         content:
@@ -507,6 +513,9 @@ export async function deleteInventoryController(req: Request, res: Response) {
  *               - sku
  *               - name
  *               - price
+ *               - image
+ *               - provider
+ *               - category
  *               - quantity
  *             properties:
  *               sku:
@@ -529,6 +538,18 @@ export async function deleteInventoryController(req: Request, res: Response) {
  *                 minimum: 0.01
  *                 example: 799.99
  *                 description: Precio del producto
+ *               image:
+ *                 type: string
+ *                 example: "https://example.com/laptop.jpg"
+ *                 description: URL o ruta de la imagen del producto
+ *               provider:
+ *                 type: string
+ *                 example: "Proveedor HP"
+ *                 description: Proveedor del producto
+ *               category:
+ *                 type: string
+ *                 example: "Electrónica"
+ *                 description: Categoría del producto
  *               quantity:
  *                 type: integer
  *                 minimum: 0
@@ -566,6 +587,12 @@ export async function deleteInventoryController(req: Request, res: Response) {
  *                               type: string
  *                               nullable: true
  *                             price:
+ *                               type: string
+ *                             image:
+ *                               type: string
+ *                             provider:
+ *                               type: string
+ *                             category:
  *                               type: string
  *                             isActive:
  *                               type: boolean

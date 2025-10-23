@@ -8,7 +8,7 @@ import { validateDTEData } from "@/services/validation";
 export function validateDTERequest(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   const validation = validateDTEData(req.body);
 
@@ -16,10 +16,10 @@ export function validateDTERequest(
     res.status(400).json({
       message: "Validation failed",
       errors: validation.errors,
+      details: validation.errors.map(error => `${error.field}: ${error.message}`).join(", "),
     });
     return;
   }
 
   next();
 }
-

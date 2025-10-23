@@ -26,7 +26,7 @@ export function validateNIT(nit: string): boolean {
  * Validates email format
  */
 export function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[\w.+-]+@[\w-]+\.[\w.-]+$/;
   return emailRegex.test(email);
 }
 
@@ -43,34 +43,46 @@ export function validatePhone(phone: string): boolean {
 
 /**
  * Validates all required fields for DTE
+ * Only payMethod is required, all other fields are optional but will be validated if provided
  */
-export function validateDTEData(data: any): { isValid: boolean; errors: string[] } {
-  const errors: string[] = [];
+export function validateDTEData(data: any): { isValid: boolean; errors: { field: string; message: string }[] } {
+  const errors: { field: string; message: string }[] = [];
 
-  // Check required fields
-  if (!data.customer) errors.push("customer is required");
-  if (!data.customerEmail) errors.push("customerEmail is required");
-  if (!data.customerAddress) errors.push("customerAddress is required");
-  if (!data.customerDui) errors.push("customerDui is required");
-  if (!data.customerPhone) errors.push("customerPhone is required");
-  if (!data.customerNit) errors.push("customerNit is required");
-  if (!data.payMethod) errors.push("payMethod is required");
-
-  // Validate formats if fields exist
-  if (data.customerEmail && !validateEmail(data.customerEmail)) {
-    errors.push("customerEmail has invalid format");
+  // Only payMethod is required
+  if (!data.payMethod || data.payMethod.trim() === "") {
+    errors.push({
+      field: "payMethod",
+      message: "payMethod is required and cannot be empty",
+    });
   }
 
-  if (data.customerDui && !validateDUI(data.customerDui)) {
-    errors.push("customerDui has invalid format (expected: 8 digits, hyphen, 1 digit)");
+  // Validate formats only if fields are provided and not empty
+  if (data.customerEmail && data.customerEmail.trim() !== "" && !validateEmail(data.customerEmail)) {
+    errors.push({
+      field: "customerEmail",
+      message: "Invalid email format",
+    });
   }
 
-  if (data.customerNit && !validateNIT(data.customerNit)) {
-    errors.push("customerNit has invalid format (expected: XXXX-XXXXXX-XXX-X or XXXXXXXX-X)");
+  if (data.customerDui && data.customerDui.trim() !== "" && !validateDUI(data.customerDui)) {
+    errors.push({
+      field: "customerDui",
+      message: "Invalid DUI format (expected: 8 digits, hyphen, 1 digit, e.g., 12345678-9)",
+    });
   }
 
-  if (data.customerPhone && !validatePhone(data.customerPhone)) {
-    errors.push("customerPhone has invalid format (expected: XXXX-XXXX or XXXXXXXX)");
+  if (data.customerNit && data.customerNit.trim() !== "" && !validateNIT(data.customerNit)) {
+    errors.push({
+      field: "customerNit",
+      message: "Invalid NIT format (expected: XXXX-XXXXXX-XXX-X or XXXXXXXX-X)",
+    });
+  }
+
+  if (data.customerPhone && data.customerPhone.trim() !== "" && !validatePhone(data.customerPhone)) {
+    errors.push({
+      field: "customerPhone",
+      message: "Invalid phone format (expected: XXXX-XXXX or XXXXXXXX)",
+    });
   }
 
   return {
@@ -78,4 +90,3 @@ export function validateDTEData(data: any): { isValid: boolean; errors: string[]
     errors,
   };
 }
-

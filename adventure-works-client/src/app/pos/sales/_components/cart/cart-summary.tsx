@@ -3,9 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  CreditCard,
-  Banknote,
-  ArrowRightLeft,
   X,
   ShoppingCart,
   ChevronUp,
@@ -13,9 +10,12 @@ import {
   ArrowRight,
   Percent,
   Trash2,
+  AlertTriangle,
+  Banknote,
 } from "lucide-react";
 import { useSalesStore } from "../../_lib/store";
 import { cn } from "@/lib/utils";
+import { TAX_RATE, PAYMENT_METHODS } from "../../_lib/constants";
 import {
   Empty,
   EmptyDescription,
@@ -23,56 +23,77 @@ import {
   EmptyMedia,
   EmptyHeader,
 } from "@/components/ui/empty";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { cartFormSchema, CartFormData } from "../../_lib/cart-form-schema";
+import { useEffect } from "react";
 
 export function CartSummary() {
-  const cartItems = useSalesStore((state) => state.cartItems);
-  const paymentMethod = useSalesStore((state) => state.paymentMethod);
-  const cashReceived = useSalesStore((state) => state.cashReceived);
-  const discountPercentage = useSalesStore((state) => state.discountPercentage);
-  const setPaymentMethod = useSalesStore((state) => state.setPaymentMethod);
-  const setCashReceived = useSalesStore((state) => state.setCashReceived);
-  const setDiscountPercentage = useSalesStore(
-    (state) => state.setDiscountPercentage
+  // Get current state from store
+  const {
+    cartItems,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    setCurrentStep,
+    updateFormData,
+    getFormData,
+  } = useSalesStore();
+
+  // Initialize form with current store values
+  const form = useForm<CartFormData>({
+    resolver: zodResolver(cartFormSchema),
+    defaultValues: getFormData(),
+  });
+
+  const {
+    setValue,
+    formState: { errors },
+    control,
+  } = form;
+  const watchedValues = useWatch({ control });
+
+  // Sync form changes with store
+  useEffect(() => {
+    updateFormData(watchedValues);
+  }, [watchedValues, updateFormData]);
+
+  // Sync store changes with form
+  useEffect(() => {
+    const storeData = getFormData();
+    setValue("paymentMethod", storeData.paymentMethod);
+    setValue("discountPercentage", storeData.discountPercentage);
+    setValue("cashReceived", storeData.cashReceived);
+  }, [setValue, getFormData]);
+
+  // Calculate totals using form values
+  const subtotal = cartItems.reduce(
+    (total, item) => total + item.product.price * item.quantity,
+    0
   );
-  const removeFromCart = useSalesStore((state) => state.removeFromCart);
-  const updateQuantity = useSalesStore((state) => state.updateQuantity);
-  const clearCart = useSalesStore((state) => state.clearCart);
-  const setCurrentStep = useSalesStore((state) => state.setCurrentStep);
-  const getSubtotal = useSalesStore((state) => state.getSubtotal);
-  const getDiscountAmount = useSalesStore((state) => state.getDiscountAmount);
-  const getTax = useSalesStore((state) => state.getTax);
-  const getTotal = useSalesStore((state) => state.getTotal);
-  const getChange = useSalesStore((state) => state.getChange);
+  const discountPercentage = watchedValues.discountPercentage ?? 0;
+  const cashReceived = watchedValues.cashReceived ?? 0;
+  const paymentMethod = watchedValues.paymentMethod ?? "credit";
 
-  const subtotal = getSubtotal();
-  const discountAmount = getDiscountAmount();
-  const tax = getTax();
-  const total = getTotal();
-  const change = getChange();
+  const discountAmount = (subtotal * discountPercentage) / 100;
+  const tax = (subtotal - discountAmount) * TAX_RATE;
+  const total = subtotal - discountAmount + tax;
+  const change =
+    paymentMethod === "cash" ? Math.max(0, cashReceived - total) : 0;
+
   const canContinue = cartItems.length > 0;
-
-  const paymentMethods = [
-    {
-      id: "credit" as const,
-      label: "Tarjeta de crédito",
-      icon: CreditCard,
-    },
-    {
-      id: "cash" as const,
-      label: "Efectivo",
-      icon: Banknote,
-    },
-    {
-      id: "transfer" as const,
-      label: "Transferencia",
-      icon: ArrowRightLeft,
-    },
-  ];
+  const isInsufficientCash =
+    paymentMethod === "cash" && cashReceived > 0 && cashReceived < total;
 
   const handleContinue = () => {
     if (canContinue) {
       setCurrentStep("customer");
     }
+  };
+
+  const handleClearCart = () => {
+    clearCart();
+    form.reset(getFormData());
   };
 
   const cartItemsEmpty = cartItems.length === 0;
@@ -105,7 +126,12 @@ export function CartSummary() {
                 <div className="flex-1 min-w-0 space-y-1">
                   <h4 className="text-sm font-medium">{item.product.name}</h4>
                   <p className="text-xs text-muted-foreground font-mono">
-                    {item.product.currency} {item.product.price.toFixed(2)} c/u
+                    ${" "}
+                    {item.product.price.toLocaleString("en-US", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    c/u
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -140,8 +166,14 @@ export function CartSummary() {
                 </div>
                 <div className="text-right min-w-[80px]">
                   <p className="text-sm font-mono font-semibold">
-                    {item.product.currency}{" "}
-                    {(item.product.price * item.quantity).toFixed(2)}
+                    ${" "}
+                    {(item.product.price * item.quantity).toLocaleString(
+                      "en-US",
+                      {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      }
+                    )}
                   </p>
                 </div>
                 <Button
@@ -198,7 +230,7 @@ export function CartSummary() {
       <div className="space-y-2">
         <h3 className="text-sm ">Método de pago</h3>
         <div className="grid grid-cols-3 gap-2">
-          {paymentMethods.map((method) => {
+          {PAYMENT_METHODS.map((method) => {
             const Icon = method.icon;
             const isSelected = paymentMethod === method.id;
 
@@ -206,7 +238,7 @@ export function CartSummary() {
               <Button
                 key={method.id}
                 variant={isSelected ? "default" : "outline"}
-                onClick={() => setPaymentMethod(method.id)}
+                onClick={() => setValue("paymentMethod", method.id)}
                 className={cn(
                   "h-auto flex-col gap-2 p-3 border-zinc-800",
                   isSelected &&
@@ -235,10 +267,11 @@ export function CartSummary() {
           </div>
           <Input
             type="number"
-            value={discountPercentage || ""}
-            onChange={(e) =>
-              setDiscountPercentage(parseFloat(e.target.value) || 0)
-            }
+            {...form.register("discountPercentage", {
+              valueAsNumber: true,
+              onChange: (e) =>
+                setValue("discountPercentage", Number(e.target.value)),
+            })}
             placeholder="0.00%"
             className="ps-9"
             step="0.01"
@@ -247,6 +280,11 @@ export function CartSummary() {
             disabled={cartItems.length === 0}
           />
         </div>
+        {errors.discountPercentage && (
+          <p className="text-sm text-red-400">
+            {errors.discountPercentage.message}
+          </p>
+        )}
       </div>
 
       {/* Cash Received Input */}
@@ -261,20 +299,34 @@ export function CartSummary() {
             </div>
             <Input
               type="number"
-              value={cashReceived || ""}
-              onChange={(e) => setCashReceived(parseFloat(e.target.value) || 0)}
+              {...form.register("cashReceived", {
+                valueAsNumber: true,
+                onChange: (e) =>
+                  setValue("cashReceived", Number(e.target.value)),
+              })}
               placeholder="$ 4,800"
               className="ps-9"
               step="0.01"
               min="0"
             />
           </div>
+          {errors.cashReceived && (
+            <p className="text-sm text-red-400">
+              {errors.cashReceived.message}
+            </p>
+          )}
           <div className="flex items-center gap-2 text-sm pt-1">
             <span className="text-muted-foreground">Cambio:</span>
             <span className="font-mono font-medium text-emerald-400">
               $ {change.toFixed(2)}
             </span>
           </div>
+          {isInsufficientCash && (
+            <div className="flex items-center gap-2 text-sm text-red-400 pt-1">
+              <AlertTriangle className="size-4" />
+              <span>El efectivo recibido es insuficiente</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -282,7 +334,7 @@ export function CartSummary() {
       <div className="grid grid-cols-2 gap-3 pt-2 mt-auto">
         <Button
           variant="outline"
-          onClick={clearCart}
+          onClick={handleClearCart}
           disabled={cartItems.length === 0}
           className="border-zinc-800 hover:bg-zinc-900"
         >

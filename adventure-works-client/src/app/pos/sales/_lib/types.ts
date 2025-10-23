@@ -1,4 +1,4 @@
-import { Product } from "../../products/_lib/types";
+import { Product } from "@/app/pos/products/_lib/schema";
 
 export interface CartItem {
   product: Product;

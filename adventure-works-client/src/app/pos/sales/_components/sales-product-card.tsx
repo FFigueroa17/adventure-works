@@ -1,11 +1,11 @@
 "use client";
 
-import { Product } from "../../products/_lib/types";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, Package, X } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import { useSalesStore } from "../_lib/store";
+import { Product } from "@/app/pos/products/_lib/schema";
 
 interface SalesProductCardProps {
   product: Product;
@@ -81,7 +81,7 @@ export function SalesProductCard({ product }: SalesProductCardProps) {
 
         {/* Price */}
         <div className="text-lg font-mono">
-          {product.currency}{" "}
+          ${" "}
           {product.price.toLocaleString("en-US", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,

@@ -1,6 +1,5 @@
 "use client";
 
-import { Product } from "../../products/_lib/types";
 import { SalesProductCard } from "./sales-product-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Product } from "@/app/pos/products/_lib/schema";
 
 interface SalesProductGridProps {
   products: Product[];
@@ -42,7 +42,7 @@ export function SalesProductGrid({
         .includes(searchQuery.toLowerCase());
       const matchesCategory =
         selectedCategory === "Todos" || product.category === selectedCategory;
-      const isActive = product.status === "Activo";
+      const isActive = product.isActive === true;
       return matchesSearch && matchesCategory && isActive;
     });
   }, [products, searchQuery, selectedCategory]);

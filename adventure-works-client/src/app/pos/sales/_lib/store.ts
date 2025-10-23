@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { CartItem, PaymentMethod, SalesStep, CustomerData } from "./types";
-import { Product } from "../../products/_lib/types";
 import { TAX_RATE } from "./constants";
+import { CartFormData } from "./cart-form-schema";
+import { Product } from "@/app/pos/products/_lib/schema";
 
 interface SalesStore {
   // Cart state
@@ -28,6 +29,10 @@ interface SalesStore {
   setPaymentMethod: (method: PaymentMethod) => void;
   setCashReceived: (amount: number) => void;
   setDiscountPercentage: (percentage: number) => void;
+
+  // Form sync actions
+  updateFormData: (data: Partial<CartFormData>) => void;
+  getFormData: () => CartFormData;
 
   // Customer actions
   setCustomerData: (data: CustomerData) => void;
@@ -117,6 +122,28 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
 
   setDiscountPercentage: (percentage) => {
     set({ discountPercentage: Math.max(0, Math.min(100, percentage)) });
+  },
+
+  // Form sync actions
+  updateFormData: (data) => {
+    set((state) => ({
+      ...state,
+      ...data,
+      // Reset cash received when payment method changes
+      ...(data.paymentMethod &&
+        data.paymentMethod !== state.paymentMethod && {
+          cashReceived: 0,
+        }),
+    }));
+  },
+
+  getFormData: () => {
+    const { paymentMethod, discountPercentage, cashReceived } = get();
+    return {
+      paymentMethod,
+      discountPercentage,
+      cashReceived,
+    };
   },
 
   // Customer actions

@@ -1,6 +1,22 @@
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import {
+  getProductsWithInventory,
+  productsKeys,
+} from "../products/_lib/queries";
 import { SalesView } from "./_components/sales-view";
 
-export default function SalesPage() {
+export default async function SalesPage() {
+  const queryClient = new QueryClient();
+
+  await queryClient.prefetchQuery({
+    queryKey: productsKeys.withInventory(),
+    queryFn: getProductsWithInventory,
+  });
+
   return (
     <div className="space-y-6 relative">
       {/* Page intro */}
@@ -13,7 +29,9 @@ export default function SalesPage() {
       </div>
 
       {/* Sales View */}
-      <SalesView />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <SalesView />
+      </HydrationBoundary>
     </div>
   );
 }

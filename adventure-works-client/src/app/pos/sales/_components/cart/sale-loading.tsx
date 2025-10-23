@@ -2,19 +2,20 @@
 
 import { Spinner } from "@/components/ui/spinner";
 import { useEffect } from "react";
+import { useSalesStore } from "../../_lib/store";
 
 export const SaleLoading = () => {
+  const setCurrentStep = useSalesStore((state) => state.setCurrentStep);
+
   useEffect(() => {
     // Simulate API call delay
     const timer = setTimeout(() => {
-      // After loading completes, you might want to go to a success step or back to cart
-      // For now, we'll just simulate completion
-      console.log("Purchase completed successfully!");
-      // You can add a success step or redirect as needed
+      // Navigate to success step after loading completes
+      setCurrentStep("success");
     }, 3000); // 3 seconds delay
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [setCurrentStep]);
 
   return (
     <div className="flex flex-col items-center justify-center h-full space-y-8">

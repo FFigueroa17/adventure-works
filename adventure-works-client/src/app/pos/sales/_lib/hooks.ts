@@ -9,6 +9,7 @@ export function useSalesData() {
       paymentMethod: state.paymentMethod,
       customerData: state.customerData,
       currentStep: state.currentStep,
+      error: state.error,
     }))
   );
 
@@ -25,6 +26,7 @@ export function useSalesData() {
   const actions = useSalesStore(
     useShallow((state) => ({
       setCurrentStep: state.setCurrentStep,
+      setError: state.setError,
       addToCart: state.addToCart,
       removeFromCart: state.removeFromCart,
       updateQuantity: state.updateQuantity,

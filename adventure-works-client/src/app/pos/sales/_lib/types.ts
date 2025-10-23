@@ -7,7 +7,13 @@ export interface CartItem {
 
 export type PaymentMethod = "credit" | "cash" | "transfer";
 
-export type SalesStep = "cart" | "customer" | "review" | "loading" | "success";
+export type SalesStep =
+  | "cart"
+  | "customer"
+  | "review"
+  | "loading"
+  | "success"
+  | "error";
 
 export interface CustomerData {
   documentType: string;

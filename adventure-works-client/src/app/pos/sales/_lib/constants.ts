@@ -20,13 +20,18 @@ export const PAYMENT_METHODS = [
 
 export const DOCUMENT_TYPES = [
   {
-    id: "fiscal",
+    id: "credito-fiscal",
     label: "Crédito fiscal",
     icon: FileText,
   },
   {
-    id: "consumer",
+    id: "consumidor-final",
     label: "Consumidor final",
+    icon: FileText,
+  },
+  {
+    id: "factura",
+    label: "Factura",
     icon: FileText,
   },
 ] as const;

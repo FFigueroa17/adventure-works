@@ -2,7 +2,9 @@ import * as z from "zod/v4";
 
 export const customerFormSchema = z
   .object({
-    documentType: z.string().min(1, "Selecciona un tipo de documento"),
+    documentType: z
+      .enum(["credito-fiscal", "consumidor-final", "factura"]) // aligns with UI
+      .or(z.string().min(1, "Selecciona un tipo de documento")),
     fullName: z.string().optional(),
     email: z.string().optional(),
     address: z.string().optional(),

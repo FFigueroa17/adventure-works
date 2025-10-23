@@ -5,6 +5,7 @@ import { CustomerForm } from "./cart/customer-form";
 import { SaleReview } from "./cart/sale-review";
 import { SaleLoading } from "./cart/sale-loading";
 import { SaleSuccess } from "./cart/sale-success";
+import { SaleError } from "./cart/sale-error";
 import { useSalesStore } from "../_lib/store";
 
 export function PurchaseDetailsPanel() {
@@ -22,6 +23,7 @@ export function PurchaseDetailsPanel() {
         {currentStep === "review" && <SaleReview />}
         {currentStep === "loading" && <SaleLoading />}
         {currentStep === "success" && <SaleSuccess />}
+        {currentStep === "error" && <SaleError />}
       </div>
     </div>
   );

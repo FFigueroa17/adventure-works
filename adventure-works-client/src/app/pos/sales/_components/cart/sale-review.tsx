@@ -3,6 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, CircleX, X } from "lucide-react";
 import { useSalesData } from "../../_lib";
+import { buildNewSalePayload } from "../../_lib/transform";
+import { useMutation } from "@tanstack/react-query";
+import { createSale, type CreateSaleResponse } from "../../_lib/mutations";
+import { useSalesStore } from "../../_lib/store";
 
 export function SaleReview() {
   const {
@@ -13,19 +17,46 @@ export function SaleReview() {
     tax,
     total,
     setCurrentStep,
+    setError,
     selectedPaymentMethod,
     selectedDocumentType,
     hasCustomerData,
+    paymentMethod,
   } = useSalesData();
+
+  const setLastSale = useSalesStore((state) => state.setLastSale);
 
   const handleGoBack = () => {
     setCurrentStep("customer");
   };
 
+  const { mutate } = useMutation<
+    CreateSaleResponse,
+    Error,
+    Parameters<typeof createSale>[0]
+  >({
+    mutationFn: createSale,
+    onSuccess: (response) => {
+      setError(null);
+      setLastSale(response.data);
+      setCurrentStep("success");
+    },
+    onError: (error) => {
+      console.log({ error });
+      setError(error);
+      setCurrentStep("error");
+    },
+  });
+
   const handleCompletePurchase = () => {
-    // Transition to loading step
     setCurrentStep("loading");
-    console.log("Completing purchase...");
+    const payload = buildNewSalePayload({
+      cartItems,
+      customerData,
+      paymentMethod,
+      total,
+    });
+    mutate(payload);
   };
 
   return (
@@ -41,7 +72,12 @@ export function SaleReview() {
             <div className="flex-1 min-w-0 space-y-1">
               <h4 className="text-sm font-medium">{item.product.name}</h4>
               <p className="text-xs text-muted-foreground font-mono">
-                {item.product.currency} {item.product.price.toFixed(2)} c/u
+                ${" "}
+                {item.product.price.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{" "}
+                c/u
               </p>
             </div>
 
@@ -56,8 +92,11 @@ export function SaleReview() {
             {/* Total */}
             <div className="text-right min-w-[80px]">
               <p className="text-sm font-mono font-semibold">
-                {item.product.currency}{" "}
-                {(item.product.price * item.quantity).toFixed(2)}
+                ${" "}
+                {item.product.price.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{" "}
               </p>
             </div>
           </div>

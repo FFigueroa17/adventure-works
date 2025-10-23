@@ -3,6 +3,7 @@ import { CartItem, PaymentMethod, SalesStep, CustomerData } from "./types";
 import { TAX_RATE } from "./constants";
 import { CartFormData } from "./cart-form-schema";
 import { Product } from "@/app/pos/products/_lib/schema";
+import type { CreateSaleResponseData } from "./mutations";
 
 interface SalesStore {
   // Cart state
@@ -18,6 +19,8 @@ interface SalesStore {
 
   // Step management
   currentStep: SalesStep;
+  error: Error | null;
+  lastSale: CreateSaleResponseData | null;
 
   // Cart actions
   addToCart: (product: Product, quantity: number) => void;
@@ -39,6 +42,8 @@ interface SalesStore {
 
   // Step actions
   setCurrentStep: (step: SalesStep) => void;
+  setError: (error: Error | null) => void;
+  setLastSale: (data: CreateSaleResponseData | null) => void;
 
   // Computed values
   getSubtotal: () => number;
@@ -56,6 +61,8 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
   discountPercentage: 0,
   customerData: null,
   currentStep: "cart",
+  error: null,
+  lastSale: null,
 
   // Cart actions
   addToCart: (product, quantity) => {
@@ -108,6 +115,8 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
       cashReceived: 0,
       customerData: null,
       currentStep: "cart",
+      error: null,
+      lastSale: null,
     });
   },
 
@@ -154,6 +163,14 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
   // Step actions
   setCurrentStep: (step) => {
     set({ currentStep: step });
+  },
+
+  setError: (error) => {
+    set({ error });
+  },
+
+  setLastSale: (data) => {
+    set({ lastSale: data });
   },
 
   // Computed values

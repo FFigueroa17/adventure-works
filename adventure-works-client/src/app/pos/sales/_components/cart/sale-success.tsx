@@ -1,21 +1,57 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Eye, Printer, Plus, CheckCheck } from "lucide-react";
+import { Eye, Plus, CheckCheck } from "lucide-react";
 import { useSalesStore } from "../../_lib/store";
+import { usePDF } from "@react-pdf/renderer";
+import { InvoiceDocument } from "../../_pdf/invoice-document";
 
 export const SaleSuccess = () => {
   const clearCart = useSalesStore((state) => state.clearCart);
+  const lastSale = useSalesStore((state) => state.lastSale);
 
-  const handleViewDTE = () => {
-    // TODO: Implement view DTE/XML functionality
-    console.log("View DTE/XML clicked");
-  };
+  // Create the PDF document data
+  const pdfData = lastSale
+    ? {
+        order: {
+          id: lastSale.order?.id || "order-123",
+          orderNumber: lastSale.order?.orderNumber || "ORD-2025-001",
+          customerId: lastSale.order?.customerId || "customer-456",
+          status: lastSale.order?.status || "completed",
+          totalAmount: lastSale.order?.totalAmount || "565.00",
+          createdAt: lastSale.order?.createdAt || new Date().toISOString(),
+          updatedAt: lastSale.order?.updatedAt || new Date().toISOString(),
+        },
+        details: lastSale.details || [],
+        dte: {
+          id: lastSale.dte?.id || "dte-789",
+          customer: lastSale.dte?.customer || "Juan Carlos Pérez",
+          customerEmail: lastSale.dte?.customerEmail || "juan.perez@email.com",
+          customerAddress:
+            lastSale.dte?.customerAddress || "Colonia Escalón, San Salvador",
+          customerDui: lastSale.dte?.customerDui || "12345678-9",
+          customerPhone: lastSale.dte?.customerPhone || "2234-5678",
+          customerNit: lastSale.dte?.customerNit || "12345678-9",
+          payMethod: lastSale.dte?.payMethod || "efectivo",
+          docType: lastSale.dte?.docType || "factura",
+          numControl: lastSale.dte?.numControl || "1234567890",
+          seal: lastSale.dte?.seal || "ABC123DEF456GHI789",
+          salesOrderId: lastSale.dte?.salesOrderId || "order-123",
+          createdAt: lastSale.dte?.createdAt || new Date().toISOString(),
+          updatedAt: lastSale.dte?.updatedAt || new Date().toISOString(),
+        },
+      }
+    : null;
 
-  const handlePrintDTE = () => {
-    // TODO: Implement print DTE/XML functionality
-    console.log("Print DTE/XML clicked");
-  };
+  // Use the usePDF hook with error handling
+  const [instance] = usePDF({
+    document: pdfData ? <InvoiceDocument data={pdfData} /> : undefined,
+  });
+
+  // Log PDF generation errors for debugging
+  if (instance.error) {
+    console.error("PDF generation error:", instance.error);
+  }
 
   const handleNewSale = () => {
     clearCart();
@@ -35,14 +71,38 @@ export const SaleSuccess = () => {
       <div className="flex flex-col items-center justify-center gap-4 w-full">
         {/* First Row - Side by Side */}
         <div className="flex gap-3">
-          <Button variant="outline" onClick={handleViewDTE}>
-            <Eye className="size-3.5 mr-1" />
-            Ver DTE/XML
-          </Button>
-          <Button variant="outline" onClick={handlePrintDTE}>
-            <Printer className="size-3.5 mr-1" />
-            Imprimir DTE/XML
-          </Button>
+          {instance.loading && (
+            <Button variant="outline" disabled>
+              <Eye className="size-3.5 mr-1" />
+              Generando...
+            </Button>
+          )}
+
+          {instance.error && (
+            <Button variant="outline" disabled>
+              <Eye className="size-3.5 mr-1" />
+              Error al generar PDF
+            </Button>
+          )}
+
+          {instance.url && !instance.loading && !instance.error && (
+            <Button variant="outline" asChild>
+              <a
+                href={instance.url}
+                download={`DTE-${pdfData?.dte.numControl || "unknown"}.pdf`}
+              >
+                <Eye className="size-3.5 mr-1" />
+                Descargar DTE/JSON
+              </a>
+            </Button>
+          )}
+
+          {!pdfData && (
+            <Button variant="outline" disabled>
+              <Eye className="size-3.5 mr-1" />
+              No hay datos de venta
+            </Button>
+          )}
         </div>
 
         {/* Second Row - Primary Action */}

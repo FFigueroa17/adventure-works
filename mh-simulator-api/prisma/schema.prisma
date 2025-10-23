@@ -22,7 +22,7 @@ model Firm {
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
   // Relations
   fileValidations FileValidation[]
   validationRules ValidationRule[]
@@ -34,16 +34,16 @@ model Firm {
  * Represents uploaded medical history files that need validation
  */
 model MedicalFile {
-  id          String   @id @default(uuid()) @db.Uuid
-  fileName    String   // Original file name
-  filePath    String   // Path to stored file
-  fileSize    Int      // File size in bytes
-  mimeType    String   // MIME type of the file
-  checksum    String   // File checksum for integrity verification
-  status      String   @default("UPLOADED") // UPLOADED/PROCESSING/VALIDATED/ERROR
-  uploadedAt  DateTime @default(now())
+  id          String    @id @default(uuid()) @db.Uuid
+  fileName    String // Original file name
+  filePath    String // Path to stored file
+  fileSize    Int // File size in bytes
+  mimeType    String // MIME type of the file
+  checksum    String // File checksum for integrity verification
+  status      String    @default("UPLOADED") // UPLOADED/PROCESSING/VALIDATED/ERROR
+  uploadedAt  DateTime  @default(now())
   processedAt DateTime?
-  
+
   // Relations
   validations FileValidation[]
 }
@@ -52,19 +52,19 @@ model MedicalFile {
  * Represents validation rules that can be applied to medical files
  */
 model ValidationRule {
-  id          String   @id @default(uuid()) @db.Uuid
-  firmId      String   @db.Uuid
-  name        String   // Rule name/description
-  ruleType    String   // Type of validation (FORMAT_CHECK, CONTENT_VALIDATION, etc.)
-  parameters  Json     // Rule-specific parameters (flexible JSON structure)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
+  id         String   @id @default(uuid()) @db.Uuid
+  firmId     String   @db.Uuid
+  name       String // Rule name/description
+  ruleType   String // Type of validation (FORMAT_CHECK, CONTENT_VALIDATION, etc.)
+  parameters Json // Rule-specific parameters (flexible JSON structure)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
   // Relations
-  firm         Firm             @relation(fields: [firmId], references: [id])
-  validations  FileValidation[]
-  
+  firm        Firm             @relation(fields: [firmId], references: [id])
+  validations FileValidation[]
+
   @@index([firmId])
 }
 
@@ -72,40 +72,40 @@ model ValidationRule {
  * Represents the validation process of a medical file against specific rules
  */
 model FileValidation {
-  id           String   @id @default(uuid()) @db.Uuid
-  fileId       String   @db.Uuid
-  firmId       String   @db.Uuid
-  ruleId       String   @db.Uuid
-  status       String   @default("PENDING") // PENDING/PASSED/FAILED/ERROR
-  result       Json?    // Validation result details
-  errorMessage String?  // Error message if validation failed
+  id           String    @id @default(uuid()) @db.Uuid
+  fileId       String    @db.Uuid
+  firmId       String    @db.Uuid
+  ruleId       String    @db.Uuid
+  status       String    @default("PENDING") // PENDING/PASSED/FAILED/ERROR
+  result       Json? // Validation result details
+  errorMessage String? // Error message if validation failed
   validatedAt  DateTime?
-  createdAt    DateTime @default(now())
-  
+  createdAt    DateTime  @default(now())
+
   // Relations
-  file MedicalFile   @relation(fields: [fileId], references: [id])
-  firm Firm          @relation(fields: [firmId], references: [id])
+  file MedicalFile    @relation(fields: [fileId], references: [id])
+  firm Firm           @relation(fields: [firmId], references: [id])
   rule ValidationRule @relation(fields: [ruleId], references: [id])
-  
+
+  @@unique([fileId, ruleId]) // One validation per file-rule combination
   @@index([fileId])
   @@index([firmId])
   @@index([ruleId])
-  @@unique([fileId, ruleId]) // One validation per file-rule combination
 }
 
 /**
  * Represents validation sessions - groups of file validations processed together
  */
 model ValidationSession {
-  id          String   @id @default(uuid()) @db.Uuid
-  firmId      String   @db.Uuid
-  sessionName String?  // Optional session name
-  status      String   @default("ACTIVE") // ACTIVE/COMPLETED/CANCELLED
-  startedAt   DateTime @default(now())
+  id          String    @id @default(uuid()) @db.Uuid
+  firmId      String    @db.Uuid
+  sessionName String? // Optional session name
+  status      String    @default("ACTIVE") // ACTIVE/COMPLETED/CANCELLED
+  startedAt   DateTime  @default(now())
   completedAt DateTime?
-  
+
   // Relations
   firm Firm @relation(fields: [firmId], references: [id])
-  
+
   @@index([firmId])
 }

@@ -166,6 +166,12 @@ export const dte = pgTable("dte", {
     .notNull()
     .$type<"BILL" | "TAX_CREDIT">(),
 
+  // Número de control del DTE
+  numControl: varchar("num_control", { length: 100 }).notNull(),
+
+  // Sello de validación del DTE
+  seal: varchar("seal", { length: 100 }).notNull(),
+
   // Relación con la orden de venta
   salesOrderId: uuid("sales_order_id")
     .notNull()

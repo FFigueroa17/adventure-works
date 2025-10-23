@@ -26,7 +26,7 @@ interface WhoAmIResponse {
 
 export const getCurrentUser = cache(async (): Promise<UserDto | null> => {
   try {
-    const res = await serverFetch<WhoAmIResponse>("/api/auth/whoami", {
+    const res = await serverFetch<WhoAmIResponse>("/auth/whoami", {
       auth: true,
       cache: "no-store",
     });

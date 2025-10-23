@@ -1,12 +1,17 @@
-/* eslint-disable react-hooks/purity */
 "use client";
 
 import { useState } from "react";
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useDropzone } from "react-dropzone";
-import { addProductSchema, type AddProductFormData } from "../_lib/schema";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  addProductFormSchema,
+  addProductSchema,
+  type AddProductFormData,
+} from "../_lib/schema";
+import { createProduct } from "../_lib/mutations";
+import { productsKeys } from "../_lib/queries";
 import {
   Dialog,
   DialogContent,
@@ -24,18 +29,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  Image as ImageIcon,
-  Package,
-  Receipt,
-  DollarSign,
-  X,
-} from "lucide-react";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { Package, Receipt, DollarSign } from "lucide-react";
 import { Product } from "../_lib/schema";
 
 interface ProductDialogProps {
@@ -45,87 +40,38 @@ interface ProductDialogProps {
 
 export function ProductDialog({ children, product }: ProductDialogProps) {
   const [open, setOpen] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: createProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productsKeys.withInventory() });
+      setOpen(false);
+      form.reset();
+    },
+  });
 
   const mode = product ? "edit" : "create";
 
   const form = useForm<AddProductFormData>({
-    resolver: zodResolver(addProductSchema),
+    resolver: zodResolver(addProductFormSchema),
     defaultValues: {
-      name: "",
       sku: "",
-      active: true,
+      name: "",
+      description: "",
+      price: "0",
+      image: "",
+      provider: "",
       category: "",
-      supplier: "",
-      stock: 0,
-      sellingPrice: 0,
-      unitCost: 0,
-      image: undefined,
-    },
-    values: {
-      name: product?.name || "",
-      sku: product?.sku || "",
-      active: product?.isActive ?? true,
-      category: product?.category || "",
-      supplier: product?.provider || "",
-      stock: product?.quantity || 0,
-      sellingPrice: product?.price || 0,
-      unitCost: 0,
+      quantity: "0",
+      location: "",
     },
   });
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: {
-      "image/*": [".png", ".jpg", ".jpeg", ".webp"],
-    },
-    maxFiles: 1,
-    maxSize: 4 * 1024 * 1024,
-    onDrop: (acceptedFiles) => {
-      const file = acceptedFiles[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagePreview(reader.result as string);
-        };
-        reader.readAsDataURL(file);
-        form.setValue("image", file);
-      }
-    },
-  });
-
-  function handleRemoveImage() {
-    setImagePreview(null);
-    form.setValue("image", undefined);
-  }
 
   async function onSubmit(data: AddProductFormData) {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // Create or update product object
-    const productData: Product = {
-      id:
-        product?.id ||
-        `product-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      name: data.name,
-      sku: data.sku,
-      description: "", // TODO: Add description field to form
-      image:
-        imagePreview ||
-        product?.image ||
-        "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=400&h=400&fit=crop",
-      price: data.sellingPrice,
-      provider: data.supplier,
-      category: data.category,
-      isActive: data.active,
-      quantity: data.stock,
-      location: "", // TODO: Add location field to form
-    };
-
-    // Reset form and close dialog
-    form.reset();
-    setImagePreview(null);
-    setOpen(false);
+    // Transform form data to the expected format
+    const transformedData = addProductSchema.parse(data);
+    createMutation.mutate(transformedData);
   }
 
   return (
@@ -156,6 +102,31 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
               </div>
 
               <FieldGroup className="gap-4">
+                {/* SKU */}
+                <Controller
+                  name="sku"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="product-sku">SKU</FieldLabel>
+                      <div className="relative">
+                        <Receipt className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          {...field}
+                          id="product-sku"
+                          placeholder="PROD-001"
+                          className="pl-9"
+                          aria-invalid={fieldState.invalid}
+                          disabled={createMutation.isPending}
+                        />
+                      </div>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
                 {/* Product Name */}
                 <Controller
                   name="name"
@@ -170,10 +141,10 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                         <Input
                           {...field}
                           id="product-name"
-                          placeholder="Mountain-100 Silver 38"
+                          placeholder="Road-250 Red 48"
                           className="pl-9"
                           aria-invalid={fieldState.invalid}
-                          disabled={form.formState.isSubmitting}
+                          disabled={createMutation.isPending}
                         />
                       </div>
                       {fieldState.invalid && (
@@ -183,22 +154,24 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                   )}
                 />
 
-                {/* SKU */}
+                {/* Description */}
                 <Controller
-                  name="sku"
+                  name="description"
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="product-sku">SKU</FieldLabel>
+                      <FieldLabel htmlFor="product-description">
+                        Descripción
+                      </FieldLabel>
                       <div className="relative">
-                        <Receipt className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Package className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                           {...field}
-                          id="product-sku"
-                          placeholder="KKK-LLL--XXX"
+                          id="product-description"
+                          placeholder="Road-250 Red 48"
                           className="pl-9"
                           aria-invalid={fieldState.invalid}
-                          disabled={form.formState.isSubmitting}
+                          disabled={createMutation.isPending}
                         />
                       </div>
                       {fieldState.invalid && (
@@ -207,32 +180,6 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                     </Field>
                   )}
                 />
-
-                {/* Active Checkbox */}
-                <Controller
-                  name="active"
-                  control={form.control}
-                  render={({ field }) => (
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        id="product-active"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        disabled={form.formState.isSubmitting}
-                      />
-                      <Label
-                        htmlFor="product-active"
-                        className="cursor-pointer text-sm font-normal"
-                      >
-                        Producto activo
-                      </Label>
-                    </div>
-                  )}
-                />
-
-                <p className="text-xs text-muted-foreground -mt-2">
-                  Habilitar producto en catálogo
-                </p>
 
                 {/* Category */}
                 <Controller
@@ -248,10 +195,10 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                         <Input
                           {...field}
                           id="product-category"
-                          placeholder="Mountain Bikes"
+                          placeholder="Electrónica"
                           className="pl-9"
                           aria-invalid={fieldState.invalid}
-                          disabled={form.formState.isSubmitting}
+                          disabled={createMutation.isPending}
                         />
                       </div>
                       {fieldState.invalid && (
@@ -261,24 +208,24 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                   )}
                 />
 
-                {/* Supplier */}
+                {/* Provider */}
                 <Controller
-                  name="supplier"
+                  name="provider"
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="product-supplier">
+                      <FieldLabel htmlFor="product-provider">
                         Proveedor
                       </FieldLabel>
                       <div className="relative">
                         <Package className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                           {...field}
-                          id="product-supplier"
-                          placeholder="Contoso Ltd."
+                          id="product-provider"
+                          placeholder="Proveedor HP"
                           className="pl-9"
                           aria-invalid={fieldState.invalid}
-                          disabled={form.formState.isSubmitting}
+                          disabled={createMutation.isPending}
                         />
                       </div>
                       {fieldState.invalid && (
@@ -288,23 +235,52 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                   )}
                 />
 
-                {/* Stock */}
+                {/* Quantity */}
                 <Controller
-                  name="stock"
+                  name="quantity"
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="product-stock">Stock</FieldLabel>
+                      <FieldLabel htmlFor="product-quantity">
+                        Cantidad
+                      </FieldLabel>
                       <div className="relative">
                         <Package className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                           {...field}
-                          id="product-stock"
+                          id="product-quantity"
                           type="number"
-                          placeholder="0"
+                          placeholder="50"
                           className="pl-9"
                           aria-invalid={fieldState.invalid}
-                          disabled={form.formState.isSubmitting}
+                          disabled={createMutation.isPending}
+                        />
+                      </div>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                {/* Location */}
+                <Controller
+                  name="location"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="product-location">
+                        Ubicación
+                      </FieldLabel>
+                      <div className="relative">
+                        <Package className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          {...field}
+                          id="product-location"
+                          placeholder="Almacén Principal"
+                          className="pl-9"
+                          aria-invalid={fieldState.invalid}
+                          disabled={createMutation.isPending}
                         />
                       </div>
                       {fieldState.invalid && (
@@ -316,111 +292,34 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
               </FieldGroup>
             </div>
 
-            {/* Right Column - Complementary Information */}
+            {/* Right Column - Image and Price */}
             <div className="space-y-4">
               {/* Section Header */}
               <div className="flex items-center gap-2 text-sm font-medium">
-                <ImageIcon className="size-4" />
+                <DollarSign className="size-4" />
                 <span className="tracking-wider uppercase text-xs">
-                  INFORMACIÓN COMPLEMENTARIA
+                  IMAGEN Y PRECIO
                 </span>
               </div>
 
-              {/* Image Upload */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">
-                  Imagen del producto
-                </Label>
-                <div
-                  {...getRootProps()}
-                  className={cn(
-                    "relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 transition-colors cursor-pointer",
-                    isDragActive && "border-primary bg-primary/5",
-                    !isDragActive && "border-border hover:border-primary/50"
-                  )}
-                >
-                  <input
-                    {...getInputProps()}
-                    disabled={form.formState.isSubmitting}
-                  />
-                  {imagePreview ? (
-                    <div className="relative">
-                      <div className="relative size-32 overflow-hidden rounded-xl">
-                        <Image
-                          src={imagePreview}
-                          alt="Product preview"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute -right-2 -top-2 size-8 rounded-full"
-                        onClick={handleRemoveImage}
-                        disabled={form.formState.isSubmitting}
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-4">
-                      <div className="flex size-20 items-center justify-center rounded-full bg-muted">
-                        <ImageIcon className="size-8 text-muted-foreground" />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm text-muted-foreground">
-                          {isDragActive
-                            ? "Suelta la imagen aquí..."
-                            : "Arrastra una imagen o haz click para seleccionar."}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          PNG, JPEG o WEBP (max. 4MB)
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                {form.formState.errors.image && (
-                  <FieldError errors={[form.formState.errors.image]} />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Price Information Section */}
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <DollarSign className="size-4" />
-              <span className="tracking-wider uppercase text-xs">
-                INFORMACIÓN DE PRECIOS
-              </span>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* Selling Price */}
+              {/* Image URL */}
               <Controller
-                name="sellingPrice"
+                name="image"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="selling-price">
-                      Precio de venta
+                    <FieldLabel htmlFor="product-image">
+                      URL de la imagen
                     </FieldLabel>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                        $
-                      </span>
+                      <Package className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         {...field}
-                        id="selling-price"
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        className="pl-7"
+                        id="product-image"
+                        placeholder="https://example.com/laptop.jpg"
+                        className="pl-9"
                         aria-invalid={fieldState.invalid}
-                        disabled={form.formState.isSubmitting}
+                        disabled={createMutation.isPending}
                       />
                     </div>
                     {fieldState.invalid && (
@@ -430,26 +329,26 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
                 )}
               />
 
-              {/* Unit Cost */}
+              {/* Price */}
               <Controller
-                name="unitCost"
+                name="price"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="unit-cost">Costo unitario</FieldLabel>
+                    <FieldLabel htmlFor="product-price">Precio</FieldLabel>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                         $
                       </span>
                       <Input
                         {...field}
-                        id="unit-cost"
+                        id="product-price"
                         type="number"
                         step="0.01"
-                        placeholder="0.00"
+                        placeholder="799.99"
                         className="pl-7"
                         aria-invalid={fieldState.invalid}
-                        disabled={form.formState.isSubmitting}
+                        disabled={createMutation.isPending}
                       />
                     </div>
                     {fieldState.invalid && (
@@ -467,16 +366,16 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
             type="button"
             variant="outline"
             onClick={() => setOpen(false)}
-            disabled={form.formState.isSubmitting}
+            disabled={createMutation.isPending}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
             form="add-product-form"
-            disabled={form.formState.isSubmitting}
+            disabled={createMutation.isPending}
           >
-            {form.formState.isSubmitting && <Spinner />}
+            {createMutation.isPending && <Spinner />}
             {mode === "edit" ? "Actualizar producto" : "Guardar producto"}
           </Button>
         </DialogFooter>

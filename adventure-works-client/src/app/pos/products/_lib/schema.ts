@@ -38,22 +38,43 @@ export const productsWithInventoryResponseSchema = createApiResponseSchema(
   z.array(productSchema)
 );
 
-// Form schema for adding/editing products
-export const addProductSchema = z.object({
-  name: z.string().min(1, "El nombre es requerido"),
+// Form input schema (what the form receives)
+export const addProductFormSchema = z.object({
   sku: z.string().min(1, "El SKU es requerido"),
-  active: z.boolean(),
+  name: z.string().min(1, "El nombre es requerido"),
+  description: z.string().min(1, "La descripción es requerida"),
+  price: z.string().min(1, "El precio es requerido"),
+  image: z.string().min(1, "La imagen es requerida"),
+  provider: z.string().min(1, "El proveedor es requerido"),
   category: z.string().min(1, "La categoría es requerida"),
-  supplier: z.string().min(1, "El proveedor es requerido"),
-  stock: z.number().min(0, "El stock debe ser mayor o igual a 0"),
-  sellingPrice: z
-    .number()
-    .min(0, "El precio de venta debe ser mayor o igual a 0"),
-  unitCost: z.number().min(0, "El costo unitario debe ser mayor o igual a 0"),
-  image: z.any().optional(),
+  quantity: z.string().min(1, "La cantidad es requerida"),
+  location: z.string().min(1, "La ubicación es requerida"),
 });
 
-export type AddProductFormData = z.infer<typeof addProductSchema>;
+// Form validation schema (what gets validated and transformed)
+export const addProductSchema = z.object({
+  sku: z.string().min(1, "El SKU es requerido"),
+  name: z.string().min(1, "El nombre es requerido"),
+  description: z.string().min(1, "La descripción es requerida"),
+  price: z
+    .string()
+    .transform((val) => parseFloat(val))
+    .pipe(z.number().min(0, "El precio debe ser mayor o igual a 0")),
+  image: z
+    .string()
+    .url("Debe ser una URL válida")
+    .min(1, "La imagen es requerida"),
+  provider: z.string().min(1, "El proveedor es requerido"),
+  category: z.string().min(1, "La categoría es requerida"),
+  quantity: z
+    .string()
+    .transform((val) => parseInt(val, 10))
+    .pipe(z.number().min(0, "La cantidad debe ser mayor o igual a 0")),
+  location: z.string().min(1, "La ubicación es requerida"),
+});
+
+export type AddProductFormData = z.infer<typeof addProductFormSchema>;
+export type AddProductData = z.infer<typeof addProductSchema>;
 
 // Export inferred types
 export type Product = z.infer<typeof productSchema>;

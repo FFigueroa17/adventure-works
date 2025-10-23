@@ -12,14 +12,11 @@ export async function getProductsWithInventory() {
     method: "GET",
   });
 
-  console.log(response);
-
   // Validate response with Zod
   const validated = productsWithInventoryResponseSchema.safeParse(response);
 
   if (!validated.success) {
-    console.error(validated.error);
-    return null;
+    throw new Error("Oops! Something went wrong, please try again later.");
   }
 
   return validated.data.data;

@@ -1,4 +1,5 @@
 import "server-only";
+
 import { getAuthTokenFromCookie } from "@/lib/auth/cookies";
 
 const BASE_URL = process.env.BACKEND_BASE_URL;

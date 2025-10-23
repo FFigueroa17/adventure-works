@@ -1,6 +1,6 @@
 "use client";
 
-import { Product } from "../_lib/types";
+import { Product } from "../_lib/schema";
 import { ProductCard } from "./product-card";
 import { ProductDialog } from "./product-dialog";
 import { Input } from "@/components/ui/input";
@@ -31,12 +31,11 @@ import {
 
 interface ProductGridProps {
   products: Product[];
-  onProductsChange: (products: Product[]) => void;
 }
 
 const ITEMS_PER_PAGE = 6;
 
-export function ProductGrid({ products, onProductsChange }: ProductGridProps) {
+export function ProductGrid({ products }: ProductGridProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,7 +49,9 @@ export function ProductGrid({ products, onProductsChange }: ProductGridProps) {
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
       const matchesStatus =
-        statusFilter.length === 0 || statusFilter.includes(product.status);
+        statusFilter.length === 0 ||
+        (statusFilter.includes("Activo") && product.isActive) ||
+        (statusFilter.includes("Inactivo") && !product.isActive);
       return matchesSearch && matchesStatus;
     });
   }, [products, searchQuery, statusFilter]);
@@ -77,27 +78,16 @@ export function ProductGrid({ products, onProductsChange }: ProductGridProps) {
     });
   };
 
-  const handleStatusToggle = (id: string) => {
-    const updatedProducts = products.map((product) => {
-      if (product.id === id) {
-        return {
-          ...product,
-          status: product.status === "Activo" ? "Inactivo" : "Activo",
-        } as Product;
-      }
-      return product;
-    });
-    onProductsChange(updatedProducts);
-  };
+  // Note: Status toggle functionality removed - handle mutations separately
 
   const statusOptions = [
     {
       value: "Activo",
-      count: products.filter((p) => p.status === "Activo").length,
+      count: products.filter((p) => p.isActive).length,
     },
     {
       value: "Inactivo",
-      count: products.filter((p) => p.status === "Inactivo").length,
+      count: products.filter((p) => !p.isActive).length,
     },
   ];
 
@@ -191,10 +181,7 @@ export function ProductGrid({ products, onProductsChange }: ProductGridProps) {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {paginatedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
 

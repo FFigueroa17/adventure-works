@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Product } from "../_lib/types";
+import { Product } from "../_lib/schema";
 
 interface ProductDialogProps {
   children: React.ReactNode;
@@ -65,12 +65,12 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
     values: {
       name: product?.name || "",
       sku: product?.sku || "",
-      active: product?.status === "Activo",
+      active: product?.isActive ?? true,
       category: product?.category || "",
-      supplier: product?.supplier || "",
+      supplier: product?.provider || "",
       stock: product?.quantity || 0,
       sellingPrice: product?.price || 0,
-      unitCost: product?.unitCost || 0,
+      unitCost: 0,
     },
   });
 
@@ -109,18 +109,17 @@ export function ProductDialog({ children, product }: ProductDialogProps) {
         `product-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       name: data.name,
       sku: data.sku,
-      brand: data.supplier,
+      description: "", // TODO: Add description field to form
       image:
         imagePreview ||
         product?.image ||
         "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=400&h=400&fit=crop",
       price: data.sellingPrice,
-      currency: "$",
-      quantity: data.stock,
-      status: data.active ? "Activo" : "Inactivo",
+      provider: data.supplier,
       category: data.category,
-      supplier: data.supplier,
-      unitCost: data.unitCost,
+      isActive: data.active,
+      quantity: data.stock,
+      location: "", // TODO: Add location field to form
     };
 
     // Reset form and close dialog

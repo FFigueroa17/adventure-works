@@ -35,7 +35,8 @@ export function CategoryFilter({
               onClick={() => onCategoryChange(category.value)}
               className={cn(
                 "h-auto min-w-32 flex-col gap-3 p-4 text-muted-foreground transition-colors duration-200",
-                isSelected && "bg-sidebar-accent hover:bg-sidebar-accent/80 text-sidebar-accent-foreground"
+                isSelected &&
+                  "bg-sidebar-accent hover:bg-sidebar-accent/80 text-sidebar-accent-foreground"
               )}
             >
               <Icon strokeWidth={1} className="size-7" />

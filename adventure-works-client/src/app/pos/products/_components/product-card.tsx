@@ -1,6 +1,6 @@
 "use client";
 
-import { Product } from "../_lib/types";
+import { Product } from "../_lib/schema";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -42,15 +42,11 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const handleStatusToggle = () => {
-    // TODO: Update product status
-  };
-
   const handleDelete = () => {
     // TODO: Delete product
   };
 
-  const isActive = product.status === "Activo";
+  const isActive = product.isActive;
 
   return (
     <>
@@ -70,13 +66,13 @@ export function ProductCard({ product }: ProductCardProps) {
             <h3 className="font-medium text-base line-clamp-1 max-w-[180px]">
               {product.name}
             </h3>
-            <p className="text-sm text-muted-foreground">{product.brand}</p>
+            <p className="text-sm text-muted-foreground">{product.provider}</p>
           </div>
 
           {/* Price */}
           <div className="text-lg font-mono">
-            {product.currency}{" "}
-            {product.price.toLocaleString("es-ES", {
+            ${" "}
+            {product.price.toLocaleString("en-US", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}{" "}
@@ -101,7 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
               ) : (
                 <Minus className="size-3.5" />
               )}
-              {product.status}
+              {isActive ? "Activo" : "Inactivo"}
             </Badge>
             <Badge
               variant="outline"
@@ -134,13 +130,6 @@ export function ProductCard({ product }: ProductCardProps) {
                     Editar producto
                   </DropdownMenuItem>
                 </ProductDialog>
-                <DropdownMenuItem
-                  onClick={handleStatusToggle}
-                  // disabled={isUpdatePending}
-                >
-                  <Power className="mr-1 size-3.5" />
-                  {isActive ? "Desactivar producto" : "Activar producto"}
-                </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem

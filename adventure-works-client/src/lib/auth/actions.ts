@@ -1,7 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { deleteAuthTokenCookie, setAuthTokenCookie } from "@/lib/auth/cookies";
+import {
+  deleteAuthTokenCookie,
+  getAuthTokenFromCookie,
+  setAuthTokenCookie,
+} from "@/lib/auth/cookies";
 import { serverFetch } from "@/lib/dal/http";
 
 interface SignResponse {
@@ -63,7 +67,6 @@ export async function signOut() {
 
 // FormData-compatible server actions for use with <form action={...}>
 export async function signInAction(formData: FormData) {
-
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
@@ -77,4 +80,8 @@ export async function signUpAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
   await signUp({ name, lastName, email, password });
+}
+
+export async function getAuthToken(): Promise<string | null> {
+  return await getAuthTokenFromCookie();
 }

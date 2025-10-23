@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cookies } from "next/headers";
 
 const AUTH_COOKIE_KEY = "auth_token";

@@ -37,7 +37,7 @@ export function UserAuthForm({
     formData.append("email", data.email);
     formData.append("password", data.password);
     formData.append("rememberMe", data.rememberMe?.toString() ?? "false");
-   
+
     await signInAction(formData);
   }
 

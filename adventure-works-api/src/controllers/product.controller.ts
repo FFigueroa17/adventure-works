@@ -36,6 +36,9 @@ import {
  *               - sku
  *               - name
  *               - price
+ *               - image
+ *               - provider
+ *               - category
  *             properties:
  *               sku:
  *                 type: string
@@ -55,6 +58,15 @@ import {
  *                 minimum: 0.01
  *                 multipleOf: 0.01
  *                 example: 299.99
+ *               image:
+ *                 type: string
+ *                 example: "https://example.com/bike.jpg"
+ *               provider:
+ *                 type: string
+ *                 example: "Proveedor XYZ"
+ *               category:
+ *                 type: string
+ *                 example: "Bicicletas"
  *               isActive:
  *                 type: boolean
  *                 default: true
@@ -84,6 +96,12 @@ import {
  *                           nullable: true
  *                         price:
  *                           type: number
+ *                         image:
+ *                           type: string
+ *                         provider:
+ *                           type: string
+ *                         category:
+ *                           type: string
  *                         isActive:
  *                           type: boolean
  *                         createdAt:
@@ -201,6 +219,12 @@ export async function createProductController(req: Request, res: Response) {
  *                             nullable: true
  *                           price:
  *                             type: number
+ *                           image:
+ *                             type: string
+ *                           provider:
+ *                             type: string
+ *                           category:
+ *                             type: string
  *                           isActive:
  *                             type: boolean
  *                     pagination:
@@ -309,6 +333,12 @@ export async function getAllProductsController(req: Request, res: Response) {
  *                             nullable: true
  *                           price:
  *                             type: number
+ *                           image:
+ *                             type: string
+ *                           provider:
+ *                             type: string
+ *                           category:
+ *                             type: string
  *                           isActive:
  *                             type: boolean
  *                           quantity:
@@ -402,6 +432,12 @@ export async function getAllProductsWithInventoryController(req: Request, res: R
  *                           nullable: true
  *                         price:
  *                           type: number
+ *                         image:
+ *                           type: string
+ *                         provider:
+ *                           type: string
+ *                         category:
+ *                           type: string
  *                         isActive:
  *                           type: boolean
  *                         createdAt:

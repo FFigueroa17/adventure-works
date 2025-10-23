@@ -58,6 +58,10 @@ export const products = pgTable("products", {
   description: text("description"),
   price: numeric("price", { precision: 12, scale: 2 }).notNull(),
 
+  image: text("image").notNull(),
+  provider: text("provider").notNull(),
+  category: text("category").notNull(),
+
   isActive: boolean("is_active").notNull().default(true),
 
   createdAt: timestamp("created_at").defaultNow().notNull(),

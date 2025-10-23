@@ -5,6 +5,7 @@ import type { CreateInventoryInput, CreateProductWithInventoryInput, InventoryQu
 
 import { db } from "../db/connection.ts";
 import { inventory, products } from "../db/schema.ts";
+import { createProduct, ProductError } from "./product.service.ts";
 
 /**
  * Error personalizado para operaciones de inventario
@@ -292,28 +293,17 @@ export async function deleteInventory(id: string): Promise<void> {
  */
 export async function createProductWithInventory(data: CreateProductWithInventoryInput): Promise<{ product: Product; inventory: Inventory }> {
   try {
-    // Verificar si ya existe un producto con el mismo SKU
-    const existingProduct = await db
-      .select()
-      .from(products)
-      .where(eq(products.sku, data.sku))
-      .limit(1);
-
-    if (existingProduct.length > 0) {
-      throw new InventoryError("Ya existe un producto con este SKU", 409);
-    }
-
-    // Crear el producto
-    const [newProduct] = await db
-      .insert(products)
-      .values({
-        sku: data.sku,
-        name: data.name,
-        description: data.description,
-        price: data.price.toString(),
-        isActive: true,
-      })
-      .returning();
+    // Crear el producto usando el servicio de productos (incluye validación de SKU duplicado)
+    const newProduct = await createProduct({
+      sku: data.sku,
+      name: data.name,
+      description: data.description,
+      price: data.price,
+      image: data.image,
+      provider: data.provider,
+      category: data.category,
+      isActive: true,
+    });
 
     // Crear el inventario con el ID del producto creado
     const [newInventory] = await db
@@ -331,6 +321,10 @@ export async function createProductWithInventory(data: CreateProductWithInventor
     };
   }
   catch (error) {
+    // Si es un error de producto, convertirlo a error de inventario con el mismo mensaje y status
+    if (error instanceof ProductError) {
+      throw new InventoryError(error.message, error.status);
+    }
     if (error instanceof InventoryError) {
       throw error;
     }

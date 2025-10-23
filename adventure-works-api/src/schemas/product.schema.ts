@@ -22,6 +22,18 @@ export const createProductSchema = z.object({
     .number()
     .positive("El precio debe ser mayor a 0")
     .multipleOf(0.01, "El precio debe tener máximo 2 decimales"),
+  image: z
+    .string()
+    .min(1, "La imagen es requerida")
+    .trim(),
+  provider: z
+    .string()
+    .min(1, "El proveedor es requerido")
+    .trim(),
+  category: z
+    .string()
+    .min(1, "La categoría es requerida")
+    .trim(),
   isActive: z
     .boolean()
     .default(true),
@@ -51,6 +63,21 @@ export const updateProductSchema = z.object({
     .number()
     .positive("El precio debe ser mayor a 0")
     .multipleOf(0.01, "El precio debe tener máximo 2 decimales")
+    .optional(),
+  image: z
+    .string()
+    .min(1, "La imagen no puede estar vacía")
+    .trim()
+    .optional(),
+  provider: z
+    .string()
+    .min(1, "El proveedor no puede estar vacío")
+    .trim()
+    .optional(),
+  category: z
+    .string()
+    .min(1, "La categoría no puede estar vacía")
+    .trim()
     .optional(),
   isActive: z
     .boolean()

@@ -19,27 +19,27 @@ import {
 import { usePathname } from "next/navigation";
 
 const routeMap = {
-  "/dashboard": {
+  "/pos": {
     title: "Dashboard",
     icon: LayoutDashboard,
   },
-  "/inventory": {
+  "/pos/inventory": {
     title: "Inventario",
     icon: Package,
   },
-  "/products": {
+  "/pos/products": {
     title: "Productos",
     icon: ShoppingBag,
   },
-  "/sales": {
+  "/pos/sales": {
     title: "Ventas",
     icon: TrendingUp,
   },
-  "/users": {
+  "/pos/users": {
     title: "Usuarios",
     icon: Users,
   },
-  "/help": {
+  "/pos/help": {
     title: "Ayuda",
     icon: HelpCircle,
   },

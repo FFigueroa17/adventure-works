@@ -1,23 +1,18 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { StatsGrid } from "@/components/stats-grid";
 import { ProductGrid } from "./_components/product-grid";
-import { AddProductDialog } from "./_components/add-product-dialog";
 import { Product } from "./_lib/types";
-import {
-  Package,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  Plus,
-} from "lucide-react";
+import { Package, CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 import { useState } from "react";
+import { ProductDialog } from "@/app/pos/products/_components/product-dialog";
+import { Button } from "@/components/ui/button";
 
 const initialProducts: Product[] = [
   {
     id: "1",
     name: "Mountain-300 Blue 55",
+    sku: "MT-300-BL-55",
     brand: "Global Cyclers",
     image:
       "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=400&h=400&fit=crop",
@@ -25,10 +20,14 @@ const initialProducts: Product[] = [
     currency: "$",
     quantity: 81,
     status: "Activo",
+    category: "Mountain Bikes",
+    supplier: "Global Cyclers",
+    unitCost: 2500.0,
   },
   {
     id: "2",
     name: "Road-250 Red 48",
+    sku: "RD-250-RD-48",
     brand: "Global Cyclers",
     image:
       "https://images.unsplash.com/photo-1571333250630-f0230c320b6d?w=400&h=400&fit=crop",
@@ -36,10 +35,14 @@ const initialProducts: Product[] = [
     currency: "$",
     quantity: 45,
     status: "Activo",
+    category: "Road Bikes",
+    supplier: "Global Cyclers",
+    unitCost: 1500.0,
   },
   {
     id: "3",
     name: "Mountain-500 Silver 42",
+    sku: "MT-500-SL-42",
     brand: "Global Cyclers",
     image:
       "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=400&h=400&fit=crop",
@@ -47,10 +50,14 @@ const initialProducts: Product[] = [
     currency: "$",
     quantity: 12,
     status: "Activo",
+    category: "Mountain Bikes",
+    supplier: "Global Cyclers",
+    unitCost: 3200.0,
   },
   {
     id: "4",
     name: "Road-150 Black 44",
+    sku: "RD-150-BK-44",
     brand: "Global Cyclers",
     image:
       "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&h=400&fit=crop",
@@ -58,10 +65,14 @@ const initialProducts: Product[] = [
     currency: "$",
     quantity: 0,
     status: "Inactivo",
+    category: "Road Bikes",
+    supplier: "Global Cyclers",
+    unitCost: 1200.0,
   },
   {
     id: "6",
     name: "Mountain-400 Silver 38",
+    sku: "MT-400-SL-38",
     brand: "Global Cyclers",
     image:
       "https://images.unsplash.com/photo-1559348349-86f1f65817fe?w=400&h=400&fit=crop",
@@ -69,15 +80,14 @@ const initialProducts: Product[] = [
     currency: "$",
     quantity: 23,
     status: "Activo",
+    category: "Mountain Bikes",
+    supplier: "Global Cyclers",
+    unitCost: 2100.0,
   },
 ];
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
-
-  function handleProductAdd(product: Product) {
-    setProducts((prev) => [product, ...prev]);
-  }
 
   // Calculate stats from current products
   const stats = {
@@ -98,12 +108,10 @@ export default function ProductsPage() {
             elimina productos.
           </p>
         </div>
-        <AddProductDialog onProductAdd={handleProductAdd}>
-          <Button className="px-3">
-            <Plus className="size-4 -ms-1" />
-            Agregar producto
-          </Button>
-        </AddProductDialog>
+
+        <ProductDialog>
+          <Button>Agregar producto</Button>
+        </ProductDialog>
       </div>
 
       {/* Stats */}
@@ -150,7 +158,7 @@ export default function ProductsPage() {
 
       {/* Products Grid */}
       <div className="min-h-screen flex-1 md:min-h-min">
-        <ProductGrid products={products} onProductUpdate={setProducts} />
+        <ProductGrid products={products} onProductsChange={setProducts} />
       </div>
     </>
   );

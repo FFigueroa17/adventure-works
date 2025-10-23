@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDropzone } from "react-dropzone";
@@ -37,17 +38,16 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Product } from "../_lib/types";
 
-interface AddProductDialogProps {
+interface ProductDialogProps {
   children: React.ReactNode;
-  onProductAdd: (product: Product) => void;
+  product?: Product;
 }
 
-export function AddProductDialog({
-  children,
-  onProductAdd,
-}: AddProductDialogProps) {
+export function ProductDialog({ children, product }: ProductDialogProps) {
   const [open, setOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  const mode = product ? "edit" : "create";
 
   const form = useForm<AddProductFormData>({
     resolver: zodResolver(addProductSchema),
@@ -62,6 +62,16 @@ export function AddProductDialog({
       unitCost: 0,
       image: undefined,
     },
+    values: {
+      name: product?.name || "",
+      sku: product?.sku || "",
+      active: product?.status === "Activo",
+      category: product?.category || "",
+      supplier: product?.supplier || "",
+      stock: product?.quantity || 0,
+      sellingPrice: product?.price || 0,
+      unitCost: product?.unitCost || 0,
+    },
   });
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -69,7 +79,7 @@ export function AddProductDialog({
       "image/*": [".png", ".jpg", ".jpeg", ".webp"],
     },
     maxFiles: 1,
-    maxSize: 4 * 1024 * 1024, // 4MB
+    maxSize: 4 * 1024 * 1024,
     onDrop: (acceptedFiles) => {
       const file = acceptedFiles[0];
       if (file) {
@@ -80,10 +90,6 @@ export function AddProductDialog({
         reader.readAsDataURL(file);
         form.setValue("image", file);
       }
-    },
-    onDropRejected: (fileRejections) => {
-      // Handle rejected files if needed
-      console.log("File rejected:", fileRejections);
     },
   });
 
@@ -96,21 +102,26 @@ export function AddProductDialog({
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // Create product object
-    const newProduct: Product = {
-      id: `product-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    // Create or update product object
+    const productData: Product = {
+      id:
+        product?.id ||
+        `product-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       name: data.name,
+      sku: data.sku,
       brand: data.supplier,
       image:
         imagePreview ||
+        product?.image ||
         "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=400&h=400&fit=crop",
       price: data.sellingPrice,
       currency: "$",
       quantity: data.stock,
       status: data.active ? "Activo" : "Inactivo",
+      category: data.category,
+      supplier: data.supplier,
+      unitCost: data.unitCost,
     };
-
-    onProductAdd(newProduct);
 
     // Reset form and close dialog
     form.reset();
@@ -123,11 +134,17 @@ export function AddProductDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="min-w-[800px] rounded-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Agregar un nuevo producto</DialogTitle>
+          <DialogTitle>
+            {mode === "edit" ? "Editar producto" : "Agregar un nuevo producto"}
+          </DialogTitle>
           <DialogDescription className="sr-only" />
         </DialogHeader>
 
-        <form id="add-product-form" onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
+        <form
+          id="add-product-form"
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="mt-4"
+        >
           <div className="grid gap-6 md:grid-cols-2">
             {/* Left Column - General Information */}
             <div className="space-y-4">
@@ -329,7 +346,7 @@ export function AddProductDialog({
                   />
                   {imagePreview ? (
                     <div className="relative">
-                      <div className="relative size-32 overflow-hidden rounded-full">
+                      <div className="relative size-32 overflow-hidden rounded-xl">
                         <Image
                           src={imagePreview}
                           alt="Product preview"
@@ -461,7 +478,7 @@ export function AddProductDialog({
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting && <Spinner />}
-            Guardar producto
+            {mode === "edit" ? "Actualizar producto" : "Guardar producto"}
           </Button>
         </DialogFooter>
       </DialogContent>

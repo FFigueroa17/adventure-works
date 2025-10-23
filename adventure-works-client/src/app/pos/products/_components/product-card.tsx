@@ -21,36 +21,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Check, Package, MoreVertical, Minus } from "lucide-react";
-import { useState, useTransition } from "react";
+import {
+  Check,
+  Package,
+  MoreVertical,
+  Minus,
+  Edit,
+  Power,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { ProductDialog } from "./product-dialog";
 
 interface ProductCardProps {
   product: Product;
-  onStatusToggle: (id: string) => void;
-  onDelete: (id: string) => void;
 }
 
-export function ProductCard({
-  product,
-  onStatusToggle,
-  onDelete,
-}: ProductCardProps) {
-  const [isUpdatePending, startUpdateTransition] = useTransition();
+export function ProductCard({ product }: ProductCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const handleStatusToggle = () => {
-    startUpdateTransition(() => {
-      onStatusToggle(product.id);
-    });
+    // TODO: Update product status
   };
 
   const handleDelete = () => {
-    startUpdateTransition(() => {
-      onDelete(product.id);
-      setShowDeleteDialog(false);
-    });
+    // TODO: Delete product
   };
 
   const isActive = product.status === "Activo";
@@ -131,11 +128,17 @@ export function ProductCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto">
               <DropdownMenuGroup>
-                <DropdownMenuItem disabled>Editar producto</DropdownMenuItem>
+                <ProductDialog product={product}>
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                    <Edit className="mr-1 size-3.5" />
+                    Editar producto
+                  </DropdownMenuItem>
+                </ProductDialog>
                 <DropdownMenuItem
                   onClick={handleStatusToggle}
-                  disabled={isUpdatePending}
+                  // disabled={isUpdatePending}
                 >
+                  <Power className="mr-1 size-3.5" />
                   {isActive ? "Desactivar producto" : "Activar producto"}
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -143,8 +146,8 @@ export function ProductCard({
               <DropdownMenuItem
                 onClick={() => setShowDeleteDialog(true)}
                 variant="destructive"
-                className="dark:data-[variant=destructive]:focus:bg-destructive/10"
               >
+                <Trash2 className="mr-1 size-3.5" />
                 Eliminar
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -162,12 +165,14 @@ export function ProductCard({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isUpdatePending}>
+            <AlertDialogCancel
+            // disabled={isUpdatePending}
+            >
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              disabled={isUpdatePending}
+              // disabled={isUpdatePending}
               className="bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"
             >
               Eliminar

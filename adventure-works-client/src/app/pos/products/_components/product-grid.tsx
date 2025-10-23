@@ -2,6 +2,7 @@
 
 import { Product } from "../_lib/types";
 import { ProductCard } from "./product-card";
+import { ProductDialog } from "./product-dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/pagination";
 import { Search, Filter, Folder } from "lucide-react";
 import { useState, useMemo, useId, useRef } from "react";
+import * as React from "react";
 import {
   Empty,
   EmptyContent,
@@ -29,12 +31,12 @@ import {
 
 interface ProductGridProps {
   products: Product[];
-  onProductUpdate: (products: Product[]) => void;
+  onProductsChange: (products: Product[]) => void;
 }
 
 const ITEMS_PER_PAGE = 6;
 
-export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
+export function ProductGrid({ products, onProductsChange }: ProductGridProps) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,7 +63,7 @@ export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
   }, [filteredProducts, currentPage]);
 
   // Reset to page 1 when filters change
-  useMemo(() => {
+  React.useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, statusFilter]);
 
@@ -85,12 +87,7 @@ export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
       }
       return product;
     });
-    onProductUpdate(updatedProducts);
-  };
-
-  const handleDelete = (id: string) => {
-    const updatedProducts = products.filter((product) => product.id !== id);
-    onProductUpdate(updatedProducts);
+    onProductsChange(updatedProducts);
   };
 
   const statusOptions = [
@@ -128,10 +125,10 @@ export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline">
-              <Filter className="size-4 -ms-1.5 text-muted-foreground/60" />
+              <Filter className="size-3.5 -ms-1.5 text-muted-foreground/60" />
               Filtros
               {statusFilter.length > 0 && (
-                <span className="-me-1 ms-3 inline-flex h-5 max-h-full items-center rounded border border-border bg-background px-1 font-[inherit] text-[0.625rem] font-medium text-muted-foreground/70">
+                <span className="-me-1 ms-2 inline-flex h-5 max-h-full items-center rounded border border-emerald-600/30 bg-emerald-500/70 text-white px-1 font-[inherit] text-[0.625rem] font-medium">
                   {statusFilter.length}
                 </span>
               )}
@@ -174,20 +171,19 @@ export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
         <div className="flex min-h-[400px] items-center justify-center">
           <Empty>
             <EmptyHeader>
-              <EmptyMedia variant="icon">
+              <EmptyMedia variant="icon" className="size-12">
                 <Folder />
               </EmptyMedia>
-              <EmptyTitle>No Projects Yet</EmptyTitle>
+              <EmptyTitle>No hay productos en el inventario</EmptyTitle>
               <EmptyDescription>
-                You haven&apos;t created any projects yet. Get started by
-                creating your first project.
+                Aún no tienes productos registrados. Agrega tu primer producto
+                para empezar a gestionar tu inventario.
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <div className="flex gap-2">
-                <Button>Create Project</Button>
-                <Button variant="outline">Import Project</Button>
-              </div>
+              <ProductDialog>
+                <Button>Agregar producto</Button>
+              </ProductDialog>
             </EmptyContent>
           </Empty>
         </div>
@@ -198,8 +194,6 @@ export function ProductGrid({ products, onProductUpdate }: ProductGridProps) {
               <ProductCard
                 key={product.id}
                 product={product}
-                onStatusToggle={handleStatusToggle}
-                onDelete={handleDelete}
               />
             ))}
           </div>

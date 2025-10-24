@@ -60,17 +60,17 @@ const data = {
         },
       ],
     },
-    {
-      title: "Otros",
-      url: "#",
-      items: [
-        {
-          title: "Ayuda",
-          url: "/pos/help",
-          icon: HelpCircle,
-        },
-      ],
-    },
+    // {
+    //   title: "Otros",
+    //   url: "#",
+    //   items: [
+    //     {
+    //       title: "Ayuda",
+    //       url: "/pos/help",
+    //       icon: HelpCircle,
+    //     },
+    //   ],
+    // },
   ],
 };
 

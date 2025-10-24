@@ -3,8 +3,10 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
+import { Suspense } from "react";
 import { getUsers, usersKeys } from "./_lib/queries";
 import { UsersClient } from "./_components/users-client";
+import { Spinner } from "@/components/ui/spinner";
 
 interface UsersPageProps {
   searchParams: {
@@ -27,7 +29,15 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <UsersClient />
+      <Suspense
+        fallback={
+          <div className="flex items-center justify-center p-8">
+            <Spinner className="size-6" />
+          </div>
+        }
+      >
+        <UsersClient />
+      </Suspense>
     </HydrationBoundary>
   );
 }

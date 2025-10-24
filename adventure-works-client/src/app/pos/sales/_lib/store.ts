@@ -22,6 +22,9 @@ interface SalesStore {
   error: Error | null;
   lastSale: CreateSaleResponseData | null;
 
+  // PDF generation state
+  pdfRetryCount: number;
+
   // Cart actions
   addToCart: (product: Product, quantity: number) => void;
   removeFromCart: (productId: string) => void;
@@ -45,6 +48,10 @@ interface SalesStore {
   setError: (error: Error | null) => void;
   setLastSale: (data: CreateSaleResponseData | null) => void;
 
+  // PDF retry actions
+  incrementPdfRetryCount: () => void;
+  resetPdfRetryCount: () => void;
+
   // Computed values
   getSubtotal: () => number;
   getDiscountAmount: () => number;
@@ -63,6 +70,7 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
   currentStep: "cart",
   error: null,
   lastSale: null,
+  pdfRetryCount: 0,
 
   // Cart actions
   addToCart: (product, quantity) => {
@@ -117,6 +125,7 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
       currentStep: "cart",
       error: null,
       lastSale: null,
+      pdfRetryCount: 0,
     });
   },
 
@@ -171,6 +180,15 @@ export const useSalesStore = create<SalesStore>((set, get) => ({
 
   setLastSale: (data) => {
     set({ lastSale: data });
+  },
+
+  // PDF retry actions
+  incrementPdfRetryCount: () => {
+    set((state) => ({ pdfRetryCount: state.pdfRetryCount + 1 }));
+  },
+
+  resetPdfRetryCount: () => {
+    set({ pdfRetryCount: 0 });
   },
 
   // Computed values

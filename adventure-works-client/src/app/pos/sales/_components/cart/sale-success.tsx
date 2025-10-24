@@ -1,15 +1,23 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Eye, Plus, CheckCheck, Download } from "lucide-react";
+import { Eye, Plus, CheckCheck, Download, RefreshCw } from "lucide-react";
 import { useSalesStore } from "../../_lib/store";
 import { usePDF } from "@react-pdf/renderer";
 import { InvoiceDocument } from "../../_pdf/invoice-document";
 import { toast } from "sonner";
+import { useState } from "react";
 
 export const SaleSuccess = () => {
   const clearCart = useSalesStore((state) => state.clearCart);
   const lastSale = useSalesStore((state) => state.lastSale);
+  const pdfRetryCount = useSalesStore((state) => state.pdfRetryCount);
+  const incrementPdfRetryCount = useSalesStore(
+    (state) => state.incrementPdfRetryCount
+  );
+  const resetPdfRetryCount = useSalesStore((state) => state.resetPdfRetryCount);
+
+  const [pdfKey, setPdfKey] = useState(0);
 
   // Create the PDF document data
   const pdfData = lastSale
@@ -44,20 +52,31 @@ export const SaleSuccess = () => {
       }
     : null;
 
-  // Use the usePDF hook with error handling
+  // Use the usePDF hook with error handling and retry key
   const [instance] = usePDF({
-    document: pdfData ? <InvoiceDocument data={pdfData} /> : undefined,
+    document: pdfData ? (
+      <InvoiceDocument data={pdfData} key={pdfKey} />
+    ) : undefined,
   });
 
   // Log PDF generation errors for debugging
   if (instance.error) {
     console.error("PDF generation error:", instance.error);
-    toast.error(
-      "Oops! Hubo un error al generar el PDF. Por favor, intenta nuevamente."
-    );
+    if (pdfRetryCount === 0) {
+      toast.error(
+        "Oops! Hubo un error al generar el PDF. Por favor, intenta nuevamente."
+      );
+    }
   }
 
+  const handleRetryPdf = () => {
+    incrementPdfRetryCount();
+    setPdfKey((prev) => prev + 1);
+    toast.info("Reintentando generar el PDF...");
+  };
+
   const handleNewSale = () => {
+    resetPdfRetryCount();
     clearCart();
   };
 
@@ -83,9 +102,9 @@ export const SaleSuccess = () => {
           )}
 
           {instance.error && (
-            <Button variant="outline" disabled>
-              <Eye className="size-3.5 mr-1" />
-              Error al generar PDF
+            <Button variant="outline" onClick={handleRetryPdf}>
+              <RefreshCw className="size-3.5 mr-1" />
+              Reintentar PDF
             </Button>
           )}
 

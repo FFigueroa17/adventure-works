@@ -33,17 +33,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 export function CustomerForm() {
   const setCurrentStep = useSalesStore((state) => state.setCurrentStep);
   const setCustomerData = useSalesStore((state) => state.setCustomerData);
+  const customerData = useSalesStore((state) => state.customerData);
 
   const form = useForm<CustomerFormData>({
     resolver: zodResolver(customerFormSchema),
     defaultValues: {
-      documentType: "credito-fiscal",
-      fullName: "",
-      email: "",
-      address: "",
-      dui: "",
-      phone: "",
-      nit: "",
+      documentType: customerData?.documentType || "credito-fiscal",
+      fullName: customerData?.fullName || "",
+      email: customerData?.email || "",
+      address: customerData?.address || "",
+      dui: customerData?.dui || "",
+      phone: customerData?.phone || "",
+      nit: customerData?.nit || "",
     },
   });
 

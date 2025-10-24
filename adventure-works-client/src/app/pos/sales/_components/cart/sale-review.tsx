@@ -151,23 +151,13 @@ export function SaleReview() {
           )}
 
           {hasCustomerData && (
-            <>
-              <span className="text-sm text-foreground">
-                {customerData?.fullName}
-              </span>
-              <span className="text-sm text-foreground">
-                {customerData?.phone}
-              </span>
-              <span className="text-sm text-foreground">
-                {customerData?.dui}
-              </span>
-              <span className="text-sm text-foreground">
-                {customerData?.email}
-              </span>
-              <span className="text-sm text-foreground">
-                {customerData?.address}
-              </span>
-            </>
+            <div className="flex flex-col gap-1.5 text-foreground items-start">
+              <span className="text-sm ">{customerData?.fullName}</span>
+              <span className="text-sm font-mono">{customerData?.phone}</span>
+              <span className="text-sm font-mono">{customerData?.dui}</span>
+              <span className="text-sm font-mono">{customerData?.email}</span>
+              <span className="text-sm font-mono">{customerData?.address}</span>
+            </div>
           )}
         </div>
       </div>
@@ -182,7 +172,7 @@ export function SaleReview() {
             {selectedPaymentMethod && (
               <>
                 <selectedPaymentMethod.icon className="size-4 text-zinc-400" />
-                <span className="text-sm text-zinc-100">
+                <span className="text-sm font-mono text-zinc-100">
                   {selectedPaymentMethod.label}
                 </span>
               </>
@@ -197,7 +187,7 @@ export function SaleReview() {
             {selectedDocumentType && (
               <>
                 <selectedDocumentType.icon className="size-4 text-zinc-400" />
-                <span className="text-sm text-foreground">
+                <span className="text-sm font-mono text-foreground">
                   {selectedDocumentType.label}
                 </span>
               </>

@@ -33,16 +33,16 @@ const data = {
       title: "Sections",
       url: "#",
       items: [
-        {
-          title: "Dashboard",
-          url: "/pos",
-          icon: LayoutDashboard,
-        },
-        {
-          title: "Inventario",
-          url: "/pos/inventory",
-          icon: Package,
-        },
+        // {
+        //   title: "Dashboard",
+        //   url: "/pos",
+        //   icon: LayoutDashboard,
+        // },
+        // {
+        //   title: "Inventario",
+        //   url: "/pos/inventory",
+        //   icon: Package,
+        // },
         {
           title: "Productos",
           url: "/pos/products",

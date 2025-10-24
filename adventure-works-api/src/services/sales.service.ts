@@ -83,10 +83,22 @@ async function validateDteWithExternalService(dteData: {
     // Si la respuesta no es exitosa, lanzar error
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new SalesError(
-        `DTE validation failed: ${errorData.message || response.statusText}`,
-        response.status,
-      );
+      
+      // Construir mensaje de error detallado
+      let errorMessage = "DTE validation failed";
+      
+      if (errorData.details) {
+        // Si existe el campo details (con información de campos específicos)
+        errorMessage = `DTE validation failed: ${errorData.details}`;
+      } else if (errorData.message) {
+        // Si solo existe el mensaje general
+        errorMessage = `DTE validation failed: ${errorData.message}`;
+      } else if (response.statusText) {
+        // Fallback al statusText de HTTP
+        errorMessage = `DTE validation failed: ${response.statusText}`;
+      }
+      
+      throw new SalesError(errorMessage, response.status);
     }
 
     const data = await response.json();

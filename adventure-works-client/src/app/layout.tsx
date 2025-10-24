@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "@/lib/providers";
 import { SessionProvider } from "@/lib/session/session-provider";
 import { getCurrentUser } from "@/lib/dal/auth";
+import { Toaster } from "@/components/ui/sonner";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -29,6 +30,7 @@ export default async function RootLayout({
         <Providers>
           <SessionProvider initialUser={user}>{children}</SessionProvider>
         </Providers>
+        <Toaster />
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import { buildNewSalePayload } from "../../_lib/transform";
 import { useMutation } from "@tanstack/react-query";
 import { createSale, type CreateSaleResponse } from "../../_lib/mutations";
 import { useSalesStore } from "../../_lib/store";
+import { sendPDF } from "@/app/pos/sales/_lib/pdf";
 
 export function SaleReview() {
   const {
@@ -36,9 +37,10 @@ export function SaleReview() {
     Parameters<typeof createSale>[0]
   >({
     mutationFn: createSale,
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
       setError(null);
       setLastSale(response.data);
+      await sendPDF(response.data);
       setCurrentStep("success");
     },
     onError: (error) => {

@@ -240,10 +240,7 @@ export const InvoiceDocument = ({ data }: InvoiceDocumentProps) => (
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          <Text style={styles.footerText}>{data.dte.seal}</Text>
-          Documento generado electrónicamente
-        </Text>
+        <Text style={styles.footerText}>{data.dte.seal}</Text>
       </View>
     </Page>
   </Document>

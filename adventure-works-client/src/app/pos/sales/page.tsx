@@ -9,6 +9,13 @@ import {
 } from "../products/_lib/queries";
 import { SalesView } from "./_components/sales-view";
 
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Adventure Works | Ventas",
+  description: "Gestiona tus ventas y procesa transacciones de productos.",
+};
+
 export default async function SalesPage() {
   const queryClient = new QueryClient();
 

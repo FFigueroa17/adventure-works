@@ -1,10 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Eye, Plus, CheckCheck } from "lucide-react";
+import { Eye, Plus, CheckCheck, Download } from "lucide-react";
 import { useSalesStore } from "../../_lib/store";
 import { usePDF } from "@react-pdf/renderer";
 import { InvoiceDocument } from "../../_pdf/invoice-document";
+import { toast } from "sonner";
 
 export const SaleSuccess = () => {
   const clearCart = useSalesStore((state) => state.clearCart);
@@ -51,6 +52,9 @@ export const SaleSuccess = () => {
   // Log PDF generation errors for debugging
   if (instance.error) {
     console.error("PDF generation error:", instance.error);
+    toast.error(
+      "Oops! Hubo un error al generar el PDF. Por favor, intenta nuevamente."
+    );
   }
 
   const handleNewSale = () => {
@@ -91,8 +95,8 @@ export const SaleSuccess = () => {
                 href={instance.url}
                 download={`DTE-${pdfData?.dte.numControl || "unknown"}.pdf`}
               >
-                <Eye className="size-3.5 mr-1" />
-                Descargar DTE/JSON
+                <Download className="size-3.5 mr-1" />
+                Descargar DTE
               </a>
             </Button>
           )}

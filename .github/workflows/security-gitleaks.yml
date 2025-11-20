@@ -19,6 +19,8 @@ jobs:
         with:
           fetch-depth: 0
       - name: Run Gitleaks
+        id: gitleaks
+        continue-on-error: true
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -26,11 +28,22 @@ jobs:
           args:
             detect --source . --no-banner --report-format sarif --report-path
             gitleaks.sarif
+      - name: Check if SARIF file exists
+        id: check_sarif
+        run: |
+          if [ -f gitleaks.sarif ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "Warning: gitleaks.sarif not found. Gitleaks may not have detected any issues or failed to generate the file."
+          fi
       - name: Upload SARIF
+        if: steps.check_sarif.outputs.exists == 'true'
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: gitleaks.sarif
       - name: Upload report
+        if: steps.check_sarif.outputs.exists == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: gitleaks

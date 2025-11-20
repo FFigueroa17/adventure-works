@@ -77,3 +77,5 @@ dist/
 # Prisma - exclude everything except schema.prisma
 prisma/*
 !prisma/schema.prisma
+
+.DS_Store

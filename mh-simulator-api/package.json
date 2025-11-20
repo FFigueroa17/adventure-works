@@ -1,0 +1,49 @@
+{
+  "name": "mh-simulator-api",
+  "version": "1.0.0",
+  "description": "API for MH Simulator",
+  "author": "Creative Studio",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/w3cj/mh-simulator-api.git"
+  },
+  "keywords": [],
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "NODE_OPTIONS=--enable-source-maps node dist/index.js",
+    "dev": "node --import=tsx --import=tsconfig-paths/register --watch src/index.ts",
+    "build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json",
+    "lint": "eslint --fix src test",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prisma:pull": "prisma db pull",
+    "prisma:gen": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "6.16.3",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.0",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^5.4.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^24.0.10",
+    "@types/supertest": "^6.0.3",
+    "eslint": "^9.36.0",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-format": "^1.0.1",
+    "prisma": "^6.16.3",
+    "supertest": "^7.1.1",
+    "tsc-alias": "^1.8.16",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

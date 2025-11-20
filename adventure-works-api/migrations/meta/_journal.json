@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1761192159492,
+      "tag": "0000_white_kabuki",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1761195519709,
+      "tag": "0001_yielding_prowler",
+      "breakpoints": true
+    }
+  ]
+}
